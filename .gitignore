@@ -7,3 +7,6 @@ playwright-report
 .env
 public/pdfjs
 server/generated
+
+# Configuración local de herramientas
+.claude/
