@@ -495,11 +495,16 @@ html.pad-full-open, html.pad-full-open body { overflow: hidden; }
 .fld--signature { cursor: pointer; background: rgb(255 225 77 / 0.3); box-shadow: inset 0 -2px 0 rgb(214 170 0 / 0.9); }
 .fld--signature:hover, .fld--signature:focus-visible { background: rgb(255 225 77 / 0.55); box-shadow: inset 0 -2px 0 #b38f00, 0 0 0 2px rgb(214 170 0 / 0.45); }
 .fld-tag {
-  position: absolute; left: 0; bottom: calc(100% + 2px); white-space: nowrap; pointer-events: none;
+  /* La etiqueta es parte del botón del campo: tocarla también abre la firma */
+  position: absolute; left: 0; bottom: calc(100% + 2px); white-space: nowrap; cursor: pointer;
   padding: 0 0.55em 0.1em; border-radius: 999px; background: #ffe14d; color: #14213d; line-height: 1.25;
   font-size: clamp(0.72rem, calc(var(--pw, 800px) * 0.021), 1.05rem);
   box-shadow: 0 2px 6px -2px rgb(0 0 0 / 0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
+/* área de toque más generosa en celular, sin cambiar cómo se ve */
+.fld-tag::after { content: ''; position: absolute; inset: -8px -6px; }
+.fld--signature:hover .fld-tag, .fld--signature:focus-visible .fld-tag { transform: translateY(-1px); box-shadow: 0 4px 10px -3px rgb(0 0 0 / 0.35); }
 .fld--check { cursor: pointer; background: rgb(29 63 196 / 0.1); box-shadow: inset 0 0 0 1.5px rgb(29 63 196 / 0.6); }
 
 .fld-edit {
