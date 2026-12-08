@@ -18,7 +18,10 @@ test.describe('todas las páginas', () => {
       const desc = await page.locator('meta[name=description]').getAttribute('content');
       expect(desc.length).toBeGreaterThan(50);
       expect(desc.length).toBeLessThanOrEqual(170);
-      expect(await page.locator('link[rel=canonical]').getAttribute('href')).toMatch(/^https:\/\/firmargratis\.com/);
+      // La canónica debe ser exactamente la URL limpia (sin .html), igual que og:url
+      const expected = 'https://firmargratis.com' + (path === '/' ? '/' : path);
+      expect(await page.locator('link[rel=canonical]').getAttribute('href')).toBe(expected);
+      expect(await page.locator('meta[property="og:url"]').getAttribute('content')).toBe(expected);
       expect(await page.title()).toMatch(/FirmarGratis/);
     });
   }

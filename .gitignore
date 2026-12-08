@@ -11,3 +11,4 @@ server/generated
 # Configuración local de herramientas
 .claude/
 .wrangler/
+docs/audit/

@@ -1,9 +1,8 @@
 // Utilidades de firma: recorte, eliminación de fondo, firmas escritas y almacenamiento local.
 
 export const INK_COLORS = [
-  { id: 'azul', label: 'Azul bolígrafo', value: '#1d3fc4' },
   { id: 'negro', label: 'Negro', value: '#111827' },
-  { id: 'azul-oscuro', label: 'Azul oscuro', value: '#14213d' },
+  { id: 'azul', label: 'Azul bolígrafo', value: '#1d3fc4' },
   { id: 'rojo', label: 'Rojo', value: '#b91c1c' },
 ] as const;
 

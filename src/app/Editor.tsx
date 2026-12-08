@@ -359,6 +359,11 @@ export default function Editor() {
                 ¿Qué documento vas a <span class="hl">firmar</span>?
               </h1>
               <DropZone onFile={load} />
+              <ol class="empty-steps hand" aria-label="Cómo funciona">
+                <li><b>1</b> abre tu documento</li>
+                <li><b>2</b> pon tu firma</li>
+                <li><b>3</b> descárgalo</li>
+              </ol>
               {error && (
                 <p class="error" role="alert">
                   {error}
@@ -447,12 +452,14 @@ export default function Editor() {
       <div class="ed-stage" ref={stageRef} onPointerDown={(e) => e.target === stageRef.current && setSel(null)}>
         {pending && (
           <div class="place-hint" role="status">
-            <span class="hand">Toca donde quieres ponerlo ↓</span>
-            <button type="button" class="btn btn--sm btn--hl" onClick={placeCenter}>
-              Ponerlo aquí
-            </button>
+            <span class="hand">
+              <span class="verb-tap">Toca</span><span class="verb-click">Haz clic</span> donde quieres ponerlo ↓
+            </span>
             <button type="button" class="btn btn--sm btn--ghost" onClick={() => setPending(null)}>
               Cancelar
+            </button>
+            <button type="button" class="btn btn--sm btn--ink" onClick={placeCenter}>
+              <Icon name="check" /> Ponerlo aquí
             </button>
           </div>
         )}
@@ -471,6 +478,7 @@ export default function Editor() {
               onSelect={setSel}
               onChange={update}
               onBegin={() => (past.current.push(items), (future.current = []))}
+              onRemove={remove}
             />
           ))}
         <div class="stage-end">
@@ -593,9 +601,10 @@ interface PageProps {
   onSelect: (id: string | null) => void;
   onChange: (id: string, patch: Partial<Item>, record?: boolean) => void;
   onBegin: () => void;
+  onRemove: (id: string) => void;
 }
 
-function PageView({ doc, index, size, width, items, sel, placing, onPlace, onSelect, onChange, onBegin }: PageProps) {
+function PageView({ doc, index, size, width, items, sel, placing, onPlace, onSelect, onChange, onBegin, onRemove }: PageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
@@ -641,7 +650,7 @@ function PageView({ doc, index, size, width, items, sel, placing, onPlace, onSel
       <canvas ref={canvas} class="page-canvas" aria-hidden="true" />
       {!visible && <span class="page-num-ph">{index + 1}</span>}
       {items.map((it) => (
-        <PlacedItem key={it.id} item={it} pageW={width} pageH={height} selected={sel === it.id} onSelect={onSelect} onChange={onChange} onBegin={onBegin} />
+        <PlacedItem key={it.id} item={it} pageW={width} pageH={height} selected={sel === it.id} onSelect={onSelect} onChange={onChange} onBegin={onBegin} onRemove={onRemove} />
       ))}
       <span class="page-label">Pág. {index + 1}</span>
     </div>
@@ -651,6 +660,7 @@ function PageView({ doc, index, size, width, items, sel, placing, onPlace, onSel
 // ================= Elemento colocado =================
 interface PlacedProps {
   item: Item;
+  onRemove: (id: string) => void;
   pageW: number;
   pageH: number;
   selected: boolean;
@@ -659,7 +669,7 @@ interface PlacedProps {
   onBegin: () => void;
 }
 
-function PlacedItem({ item, pageW, pageH, selected, onSelect, onChange, onBegin }: PlacedProps) {
+function PlacedItem({ item, pageW, pageH, selected, onSelect, onChange, onBegin, onRemove }: PlacedProps) {
   const drag = useRef<{ mode: 'move' | 'resize'; sx: number; sy: number; ox: number; oy: number; ow: number; oh: number; moved: boolean } | null>(null);
 
   const start = (mode: 'move' | 'resize') => (e: PointerEvent) => {
@@ -720,7 +730,23 @@ function PlacedItem({ item, pageW, pageH, selected, onSelect, onChange, onBegin 
         </span>
       )}
       {selected && (
-        <span class="handle" aria-hidden="true" onPointerDown={start('resize') as never} onPointerMove={move as never} onPointerUp={end} onPointerCancel={end} />
+        <>
+          <button
+            type="button"
+            class="placed-del"
+            aria-label="Quitar este elemento"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove(item.id);
+            }}
+          >
+            <Icon name="close" />
+          </button>
+          <span class="handle" aria-hidden="true" onPointerDown={start('resize') as never} onPointerMove={move as never} onPointerUp={end} onPointerCancel={end}>
+            <Icon name="resize" />
+          </span>
+        </>
       )}
     </div>
   );

@@ -17,7 +17,10 @@ interface Props {
   ogImage?: string;
 }
 const { title, description = SITE.description, jsonLd = [], noindex = false, bare = false, app = false, ogImage = '/og.png' } = Astro.props;
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', SITE.url).href;
+// Con build.format 'file' Astro entrega /firmar.html: la URL canónica debe ser la limpia (/firmar),
+// que es la que sirve Cloudflare. index.html → raíz.
+const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+const canonical = new URL(cleanPath, SITE.url).href;
 const fullTitle = title.includes('FirmarGratis') ? title : `${title} | FirmarGratis`;
 const baseLd = [
   {

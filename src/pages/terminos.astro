@@ -1,13 +1,13 @@
 ---
 import Prose from '../components/Prose.astro';
 ---
-<Prose title="Términos de uso y aviso legal" description="Términos de uso de FirmarGratis: herramienta gratuita para colocar tu firma en documentos dentro de tu dispositivo. Qué es, qué no es y quién responde por cada documento." h1="Términos de uso y aviso legal" updated="8 de diciembre de 2026">
-  <p><strong>En pocas palabras:</strong> FirmarGratis es una herramienta para poner tu firma en un documento, dentro de tu propio dispositivo. No somos una entidad de certificación, no verificamos quién firma, no vemos tus documentos y no garantizamos que un documento firmado aquí sea aceptado en un trámite en particular. Tú decides qué firmas y respondes por ello.</p>
+<Prose toc={[{ id: 'que-es-firmargratis', label: 'Qué es FirmarGratis' }, { id: 'que-no-es-firmargratis', label: 'Qué NO es FirmarGratis' }, { id: 'valor-legal-del-documento', label: 'Valor legal del documento' }, { id: 'tus-responsabilidades', label: 'Tus responsabilidades' }, { id: 'usos-prohibidos', label: 'Usos prohibidos' }, { id: 'sin-garantias', label: 'Sin garantías' }, { id: 'limitacion-de-responsabilidad', label: 'Limitación de responsabilidad' }, { id: 'indemnidad', label: 'Indemnidad' }, { id: 'cambios', label: 'Cambios' }, { id: 'ley-aplicable', label: 'Ley aplicable' }, { id: 'contacto', label: 'Contacto' }]} title="Términos de uso y aviso legal" description="Términos de uso de FirmarGratis: herramienta gratuita para colocar tu firma en documentos dentro de tu dispositivo. Qué es, qué no es y quién responde por cada documento." h1="Términos y *aviso legal*" intro="Qué es FirmarGratis, qué no es y quién responde por cada documento firmado." updated="8 de diciembre de 2026">
+  <aside class="note"><span class="hand note-label">en pocas palabras:</span><p>FirmarGratis es una herramienta para poner tu firma en un documento, dentro de tu propio dispositivo. No somos una entidad de certificación, no verificamos quién firma, no vemos tus documentos y no garantizamos que un documento firmado aquí sea aceptado en un trámite en particular. Tú decides qué firmas y respondes por ello.</p></aside>
 
-  <h2>1. Qué es FirmarGratis</h2>
+  <h2 id="que-es-firmargratis">1. Qué es FirmarGratis</h2>
   <p>FirmarGratis es un software gratuito que funciona en tu navegador. Permite agregar a un documento una imagen de tu firma manuscrita (dibujada, escrita o fotografiada), textos, fechas y marcas, y descargar el resultado como PDF. Todo el procesamiento ocurre en tu dispositivo: <strong>no recibimos, almacenamos ni podemos ver tus documentos ni tus firmas.</strong></p>
 
-  <h2>2. Qué NO es FirmarGratis</h2>
+  <h2 id="que-no-es-firmargratis">2. Qué NO es FirmarGratis</h2>
   <ul>
     <li>No es una <strong>entidad de certificación digital</strong>, ni un prestador de servicios de confianza, ni una autoridad de sellado de tiempo, ni está acreditado ante ONAC (Colombia), la Secretaría de Economía o el SAT (México), ni es un prestador cualificado según eIDAS (Unión Europea).</li>
     <li>No ofrece <strong>firma digital con certificado</strong>, ni firma electrónica <strong>avanzada</strong> o <strong>cualificada</strong>, ni e.firma.</li>
@@ -16,35 +16,35 @@ import Prose from '../components/Prose.astro';
     <li>No guarda copia de los documentos, por lo que no puede recuperarlos, certificarlos ni presentarlos como prueba ante terceros.</li>
   </ul>
 
-  <h2>3. Valor legal del documento</h2>
+  <h2 id="valor-legal-del-documento">3. Valor legal del documento</h2>
   <p>Lo que se obtiene es, como máximo, una <strong>firma electrónica simple</strong>: tu firma manuscrita incorporada a un archivo. Su aceptación y su valor como prueba dependen de la ley de cada país, del tipo de documento, de lo que hayan acordado las partes y de las demás pruebas disponibles. <strong>No garantizamos que un documento firmado con FirmarGratis sea válido, suficiente o aceptado</strong> por una persona, empresa, entidad pública, notaría o juez. Antes de usarlo en un trámite importante, confirma con quien lo recibe qué tipo de firma exige.</p>
   <p>La «hoja de constancia» opcional registra datos que provienen de tu propio dispositivo (fecha, hora, nombre escrito por ti) y una huella SHA-256 del archivo. No es un sello de tiempo certificado ni prueba de identidad.</p>
 
-  <h2>4. Tus responsabilidades</h2>
+  <h2 id="tus-responsabilidades">4. Tus responsabilidades</h2>
   <ul>
     <li>Solo puedes firmar con <strong>tu propia firma</strong>, o con la de otra persona si tienes su autorización expresa y verificable.</li>
     <li>Eres el único responsable del contenido de los documentos que firmas, de su uso y de sus consecuencias.</li>
     <li>Debes conservar tus propias copias de los documentos originales y firmados.</li>
   </ul>
 
-  <h2>5. Usos prohibidos</h2>
+  <h2 id="usos-prohibidos">5. Usos prohibidos</h2>
   <p>Está prohibido usar FirmarGratis para falsificar firmas o documentos, suplantar a otra persona, alterar documentos ajenos, cometer fraude o cualquier actividad ilegal. Estas conductas pueden constituir delitos (por ejemplo, falsedad en documento privado o suplantación de identidad) y son responsabilidad exclusiva de quien las realiza.</p>
 
-  <h2>6. Sin garantías</h2>
+  <h2 id="sin-garantias">6. Sin garantías</h2>
   <p>El servicio se ofrece gratis, <strong>«tal cual» y «según disponibilidad»</strong>, sin garantías de ningún tipo, expresas o implícitas, incluyendo funcionamiento ininterrumpido, ausencia de errores, compatibilidad con todos los documentos o fidelidad exacta de la conversión de Word o imágenes. Revisa siempre el PDF descargado antes de enviarlo.</p>
 
-  <h2>7. Limitación de responsabilidad</h2>
+  <h2 id="limitacion-de-responsabilidad">7. Limitación de responsabilidad</h2>
   <p>En la máxima medida permitida por la ley, FirmarGratis y sus responsables no serán responsables por daños directos, indirectos, incidentales, consecuenciales o de cualquier otro tipo derivados del uso o la imposibilidad de uso del servicio, incluyendo el rechazo de un documento, la pérdida de un negocio, de datos o de oportunidades, o el uso indebido que terceros hagan de documentos firmados.</p>
 
-  <h2>8. Indemnidad</h2>
+  <h2 id="indemnidad">8. Indemnidad</h2>
   <p>Aceptas mantener indemne a FirmarGratis y a sus responsables frente a reclamaciones de terceros derivadas del uso que hagas del servicio o del incumplimiento de estos términos.</p>
 
-  <h2>9. Cambios</h2>
+  <h2 id="cambios">9. Cambios</h2>
   <p>Podemos actualizar estos términos o el servicio en cualquier momento. La fecha de la última actualización aparece arriba. Usar el servicio después de un cambio implica que aceptas la versión vigente.</p>
 
-  <h2>10. Ley aplicable</h2>
+  <h2 id="ley-aplicable">10. Ley aplicable</h2>
   <p>Estos términos se rigen por las leyes de la República de Colombia, sin perjuicio de los derechos que la ley de tu país te reconozca como consumidor.</p>
 
-  <h2>11. Contacto</h2>
+  <h2 id="contacto">11. Contacto</h2>
   <p>Escríbenos a <a href="mailto:legal@firmargratis.com">legal@firmargratis.com</a>.</p>
 </Prose>

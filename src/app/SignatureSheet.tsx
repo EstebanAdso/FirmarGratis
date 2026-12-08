@@ -5,7 +5,9 @@ import '@fontsource/homemade-apple/400.css';
 import '@fontsource/satisfy/400.css';
 import { Icon } from './Icon';
 import { SignaturePad, type PadHandle } from './SignaturePad';
-import { INK_COLORS, SIGN_FONTS, cleanSignaturePhoto, typedSignature, loadSaved, saveSig, deleteSig, type SavedSig } from './lib/signature';
+import { InkControls } from './InkControls';
+import { DEFAULT_INK, loadInk, saveInk, type InkPrefs } from './lib/brushes';
+import { SIGN_FONTS, cleanSignaturePhoto, typedSignature, loadSaved, saveSig, deleteSig, type SavedSig } from './lib/signature';
 
 export interface SigResult { url: string; ratio: number }
 
@@ -23,7 +25,12 @@ export function SignatureSheet({ open, kind, onClose, onDone }: Props) {
   const pad = useRef<PadHandle>(null);
   const [saved, setSaved] = useState<SavedSig[]>([]);
   const [tab, setTab] = useState<Tab>('draw');
-  const [color, setColor] = useState<string>(INK_COLORS[0].value);
+  const [ink, setInkState] = useState<InkPrefs>(DEFAULT_INK);
+  const color = ink.color;
+  const setInk = (v: InkPrefs) => {
+    setInkState(v);
+    saveInk(v);
+  };
   const [padEmpty, setPadEmpty] = useState(true);
   const [typed, setTyped] = useState('');
   const [font, setFont] = useState(0);
@@ -41,6 +48,7 @@ export function SignatureSheet({ open, kind, onClose, onDone }: Props) {
       const s = loadSaved().filter((x) => x.kind === kind);
       setSaved(s);
       setTab(s.length ? 'saved' : 'draw');
+      setInkState(loadInk());
       setErr('');
       d.showModal();
     } else if (!open && d.open) d.close();
@@ -111,27 +119,11 @@ export function SignatureSheet({ open, kind, onClose, onDone }: Props) {
         </div>
 
         <div class="sheet-body">
-          {tab !== 'saved' && (
-            <div class="colors" role="radiogroup" aria-label="Color de tinta">
-              {INK_COLORS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={color === c.value}
-                  aria-label={c.label}
-                  title={c.label}
-                  class="swatch"
-                  style={{ '--sw': c.value } as never}
-                  onClick={() => setColor(c.value)}
-                />
-              ))}
-            </div>
-          )}
+          {tab !== 'saved' && <InkControls value={ink} onChange={setInk} showBrushes={tab === 'draw'} />}
 
           {tab === 'draw' && (
             <div class="draw-area">
-              <SignaturePad ref={pad} color={color} onChange={setPadEmpty} guide={kind === 'initials' ? 'Tus iniciales aquí' : 'Firma aquí con tu dedo o mouse'} />
+              <SignaturePad ref={pad} color={color} brush={ink.brush} thickness={ink.thickness} onChange={setPadEmpty} guide={kind === 'initials' ? 'Tus iniciales aquí' : 'Firma aquí con tu dedo o mouse'} />
               <div class="row-end">
                 <button type="button" class="btn btn--ghost btn--sm" onClick={() => pad.current?.undo()} disabled={padEmpty}>
                   <Icon name="undo" /> Deshacer trazo

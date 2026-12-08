@@ -2,9 +2,9 @@ import { useEffect, useImperativeHandle, useRef, useState } from 'preact/hooks';
 import { forwardRef } from 'preact/compat';
 import { Icon } from './Icon';
 import { trimCanvas } from './lib/signature';
+import { brushById, thicknessMul, strokePath, type BrushId, type ThicknessId, type InkStroke } from './lib/brushes';
 
-interface Pt { x: number; y: number; w: number }
-type Stroke = Pt[];
+type Stroke = InkStroke;
 
 export interface PadHandle {
   clear(): void;
@@ -13,24 +13,36 @@ export interface PadHandle {
   export(color: string): { url: string; ratio: number } | null;
 }
 
-interface Props { color: string; label?: string; onChange?: (empty: boolean) => void; guide?: string }
+interface Props {
+  color: string;
+  brush?: BrushId;
+  thickness?: ThicknessId;
+  label?: string;
+  onChange?: (empty: boolean) => void;
+  guide?: string;
+}
 
 /**
- * Lienzo de firma con trazo suavizado y grosor variable según velocidad/presión.
+ * Lienzo de firma con pinceles de perfect-freehand (presión real del lápiz o simulada por velocidad).
+ * Cambiar de pincel, grosor o color re-dibuja toda la firma, para probar estilos sobre lo ya firmado.
  * Botón «Ampliar»: firma a pantalla completa; al exportar se recorta solo el área firmada.
  */
-export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({ color, label = 'Área para dibujar tu firma', onChange, guide = 'Firma aquí' }, ref) {
+export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({ color, brush = 'boligrafo', thickness = 'medio', label = 'Área para dibujar tu firma', onChange, guide = 'Firma aquí' }, ref) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Stroke[]>([]);
   const current = useRef<Stroke | null>(null);
-  const last = useRef<{ x: number; y: number; t: number } | null>(null);
   const size = useRef({ w: 0, h: 0 });
+  // Grosor base en px CSS: se fija con el primer tamaño del lienzo y se escala junto con la firma
+  const unit = useRef(0);
   const [empty, setEmpty] = useState(true);
   const [full, setFull] = useState(false);
   const [portrait, setPortrait] = useState(false);
   const colorRef = useRef(color);
   colorRef.current = color;
+  const styleRef = useRef({ brush, thickness });
+  styleRef.current = { brush, thickness };
+  const penSize = () => unit.current * thicknessMul(styleRef.current.thickness);
 
   const setEmptyState = (v: boolean) => {
     setEmpty(v);
@@ -43,7 +55,9 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     const ctx = c.getContext('2d')!;
     ctx.clearRect(0, 0, c.width, c.height);
     ctx.fillStyle = colorRef.current;
-    for (const s of strokes.current) drawStroke(ctx, s, 1, 0, 0);
+    const b = brushById(styleRef.current.brush);
+    const sz = penSize();
+    for (const s of strokes.current) ctx.fill(strokePath(s, b, sz));
   };
 
   // Ajustar el canvas al contenedor; al cambiar de tamaño (p. ej. pantalla completa ↔ normal)
@@ -59,12 +73,14 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
       c.height = Math.round(r.height * dpr);
       c.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (prev.w && prev.h && strokes.current.length && (prev.w !== r.width || prev.h !== r.height)) {
-        const b = bounds(strokes.current);
+        const b = bounds(strokes.current, penSize());
         const k = Math.min(1, (r.width * 0.9) / Math.max(1, b.maxX - b.minX), (r.height * 0.8) / Math.max(1, b.maxY - b.minY), Math.max(r.width / prev.w, r.height / prev.h));
         const ox = r.width / 2 - ((b.minX + b.maxX) / 2) * k;
         const oy = r.height / 2 - ((b.minY + b.maxY) / 2) * k;
-        strokes.current = strokes.current.map((s) => s.map((p) => ({ x: p.x * k + ox, y: p.y * k + oy, w: Math.max(1.2, p.w * Math.sqrt(k)) })));
+        strokes.current = strokes.current.map((s) => ({ ...s, pts: s.pts.map(([x, y, pr]) => [x * k + ox, y * k + oy, pr] as [number, number, number]) }));
+        unit.current *= k;
       }
+      if (!unit.current) unit.current = Math.min(6.5, Math.max(2.8, r.width / 95));
       size.current = { w: r.width, h: r.height };
       setPortrait(r.height > r.width);
       redraw();
@@ -75,7 +91,7 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => redraw(), [color]);
+  useEffect(() => redraw(), [color, brush, thickness]);
 
   // Pantalla completa: API nativa cuando existe (oculta la barra del navegador en celular),
   // con respaldo CSS. Intentamos girar a horizontal en celulares que lo permiten.
@@ -124,21 +140,18 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
-  const widthFor = (e: PointerEvent, v: number) => {
-    const w = canvasRef.current!.getBoundingClientRect().width;
-    const base = Math.max(2.2, Math.min(full ? 6 : 4.2, w / (full ? 220 : 150)));
-    if (e.pointerType === 'pen' && e.pressure > 0) return base * (0.45 + e.pressure * 1.1);
-    return Math.max(base * 0.45, base * (1.25 - Math.min(v, 3) * 0.28));
+  // Presión real solo para lápiz; con dedo o mouse la simula perfect-freehand según la velocidad
+  const point = (e: PointerEvent): [number, number, number] => {
+    const p = pos(e);
+    return [p.x, p.y, e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5];
   };
 
   const down = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
     canvasRef.current!.setPointerCapture(e.pointerId);
-    const p = pos(e);
-    current.current = [{ ...p, w: widthFor(e, 0) }];
+    current.current = { pts: [point(e)], pen: e.pointerType === 'pen' };
     strokes.current.push(current.current);
-    last.current = { ...p, t: performance.now() };
     redraw();
     if (empty) setEmptyState(false);
   };
@@ -147,16 +160,12 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     if (!current.current) return;
     e.preventDefault();
     const evs = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+    const pts = current.current.pts;
     for (const ev of evs.length ? evs : [e]) {
-      const p = pos(ev);
-      const now = performance.now();
-      const l = last.current!;
-      const dist = Math.hypot(p.x - l.x, p.y - l.y);
-      if (dist < 0.8) continue;
-      const v = dist / Math.max(1, now - l.t);
-      const prevW = current.current[current.current.length - 1]!.w;
-      current.current.push({ ...p, w: prevW * 0.6 + widthFor(ev, v) * 0.4 });
-      last.current = { ...p, t: now };
+      const p = point(ev);
+      const l = pts[pts.length - 1]!;
+      if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 0.6) continue;
+      pts.push(p);
     }
     redraw();
   };
@@ -183,7 +192,8 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     // Exporta solo el área firmada, a alta resolución, sin importar el tamaño del lienzo
     export(ink: string) {
       if (!strokes.current.length) return null;
-      const b = bounds(strokes.current);
+      const sz = penSize();
+      const b = bounds(strokes.current, sz);
       const pad = 8;
       const longest = Math.max(b.maxX - b.minX, b.maxY - b.minY) + pad * 2;
       const scale = Math.min(4, Math.max(2, 1400 / longest));
@@ -192,7 +202,8 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
       out.height = Math.ceil((b.maxY - b.minY + pad * 2) * scale);
       const ctx = out.getContext('2d')!;
       ctx.fillStyle = ink;
-      for (const s of strokes.current) drawStroke(ctx, s, scale, b.minX - pad, b.minY - pad);
+      const br = brushById(styleRef.current.brush);
+      for (const s of strokes.current) ctx.fill(strokePath(s, br, sz, scale, b.minX - pad, b.minY - pad));
       const res = trimCanvas(out, 12);
       out.width = out.height = 0;
       return res;
@@ -241,47 +252,16 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
   );
 });
 
-function bounds(strokes: Stroke[]) {
+function bounds(strokes: Stroke[], size: number) {
+  // Margen generoso: el pincel más grueso puede ensanchar el trazo ~2 veces el tamaño base
+  const r = size * 1.4;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const s of strokes)
-    for (const p of s) {
-      const r = p.w / 2;
-      if (p.x - r < minX) minX = p.x - r;
-      if (p.y - r < minY) minY = p.y - r;
-      if (p.x + r > maxX) maxX = p.x + r;
-      if (p.y + r > maxY) maxY = p.y + r;
+    for (const [x, y] of s.pts) {
+      if (x - r < minX) minX = x - r;
+      if (y - r < minY) minY = y - r;
+      if (x + r > maxX) maxX = x + r;
+      if (y + r > maxY) maxY = y + r;
     }
   return { minX, minY, maxX, maxY };
-}
-
-/** Dibuja el trazo con ancho variable (curvas cuadráticas por puntos medios). */
-function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, scale: number, ox: number, oy: number) {
-  if (!s.length) return;
-  const X = (x: number) => (x - ox) * scale;
-  const Y = (y: number) => (y - oy) * scale;
-  if (s.length === 1) {
-    const p = s[0]!;
-    ctx.beginPath();
-    ctx.arc(X(p.x), Y(p.y), (p.w * scale) / 2, 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = ctx.fillStyle;
-  for (let i = 1; i < s.length; i++) {
-    const a = s[i - 1]!;
-    const b = s[i]!;
-    const c = s[i + 1];
-    const mx1 = (a.x + b.x) / 2, my1 = (a.y + b.y) / 2;
-    const mx2 = c ? (b.x + c.x) / 2 : b.x, my2 = c ? (b.y + c.y) / 2 : b.y;
-    ctx.beginPath();
-    ctx.lineWidth = ((a.w + b.w) / 2) * scale;
-    if (i === 1) {
-      ctx.moveTo(X(a.x), Y(a.y));
-      ctx.lineTo(X(mx1), Y(my1));
-    } else ctx.moveTo(X(mx1), Y(my1));
-    ctx.quadraticCurveTo(X(b.x), Y(b.y), X(mx2), Y(my2));
-    ctx.stroke();
-  }
 }

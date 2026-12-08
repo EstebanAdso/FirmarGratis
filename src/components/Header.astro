@@ -2,7 +2,8 @@
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { TOOLS, LEGAL_PAGES } from '../data/site';
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Con build.format 'file' la ruta llega como /firmar.html: la normalizamos a /firmar
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
 const cur = (href: string) => (path === href ? 'page' : undefined);
 const signTools = TOOLS.filter((t) => t.group === 'firmar');
 const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
@@ -31,7 +32,7 @@ const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
         </div>
       </details>
       <a href="/firma-electronica-vs-firma-digital" aria-current={cur('/firma-electronica-vs-firma-digital')}>Validez legal</a>
-      <a href="/privacidad" aria-current={cur('/privacidad')}>Privacidad</a>
+      <a href="/crear-firma" aria-current={cur('/crear-firma')}>Crear mi firma</a>
       <a class="btn btn--sm" href="/firmar"><Icon name="sign" /> Firmar ahora</a>
     </nav>
 
@@ -42,7 +43,7 @@ const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
     </div>
 
     <!-- Celular: sólo la acción principal; el resto va abajo -->
-    <a class="btn btn--sm mobile-sign" href="/firmar">Firmar</a>
+    {path !== '/firmar' && <a class="btn btn--sm mobile-sign" href="/firmar">Firmar</a>}
   </div>
 </header>
 
@@ -64,10 +65,10 @@ const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
 </dialog>
 
 <nav class="bottom-nav" aria-label="Navegación rápida">
-  <a href="/" aria-current={cur('/')}><Icon name="home" />Inicio</a>
-  <a href="/firmar" class="primary" aria-current={cur('/firmar')}><span class="ico"><Icon name="sign" /></span><span style="color:var(--pen)">Firmar</span></a>
-  <a href="/herramientas" aria-current={cur('/herramientas')}><Icon name="grid" />Herramientas</a>
-  <a href="/crear-firma" aria-current={cur('/crear-firma')}><Icon name="pen" />Mi firma</a>
+  <a href="/" aria-current={cur('/')}><span class="ico"><Icon name="home" /></span>Inicio</a>
+  <a href="/firmar" class="primary" aria-current={cur('/firmar')}><span class="ico"><Icon name="sign" /></span>Firmar</a>
+  <a href="/herramientas" aria-current={path.startsWith('/herramientas') ? 'page' : undefined}><span class="ico"><Icon name="grid" /></span>Herramientas</a>
+  <a href="/crear-firma" aria-current={cur('/crear-firma')}><span class="ico"><Icon name="pen" /></span>Mi firma</a>
 </nav>
 
 <script>

@@ -1,7 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
-import Highlight from './Highlight.astro';
-import Icon from './Icon.astro';
+import DocLayout from './DocLayout.astro';
 import Faq from './Faq.astro';
 import type { Article } from '../data/landings';
 import { LEGAL_PAGES, SITE } from '../data/site';
@@ -12,58 +10,31 @@ const jsonLd: Record<string, unknown>[] = [{
   mainEntityOfPage: `${SITE.url}/${page.slug}`, author: { '@type': 'Organization', name: 'FirmarGratis' }, publisher: { '@type': 'Organization', name: 'FirmarGratis' },
   dateModified: '2026-12-08',
 }];
+const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// El aviso legal no es una sección más: se muestra como nota destacada al final
+const sections = page.sections.filter((s) => s.h !== 'Aviso');
+const notice = page.sections.find((s) => s.h === 'Aviso');
+const toc = [...sections.map((s) => ({ id: slug(s.h), label: s.h })), ...(page.sources ? [{ id: 'fuentes', label: 'Fuentes' }] : [])];
+const related = LEGAL_PAGES.filter((p) => p.href !== `/${page.slug}`);
 ---
-<Base title={page.title} description={page.description} jsonLd={jsonLd}>
-  <article class="art">
-    <header class="art-head grid-paper margin-line">
-      <div class="wrap art-inner">
-        <nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a> / Aprende</nav>
-        <h1><Highlight text={page.h1} /></h1>
-        <p class="art-intro">{page.intro}</p>
-      </div>
-    </header>
-    <div class="wrap art-inner art-layout">
-      <div class="prose">
-        {page.sections.map((s) => (
-          <section>
-            <h2>{s.h}</h2>
-            {s.p.map((p) => <p>{p}</p>)}
-          </section>
-        ))}
-        {page.sources && (
-          <section>
-            <h2>Fuentes</h2>
-            <ul>{page.sources.map((s) => <li><a href={s.url} rel="noopener noreferrer nofollow" target="_blank">{s.label}</a></li>)}</ul>
-          </section>
-        )}
-      </div>
-      <aside class="art-side">
-        <div class="side-cta">
-          <p class="hand">¿listo para firmar?</p>
-          <a class="btn" href="/firmar"><Icon name="sign" /> Firmar gratis</a>
-        </div>
-        <nav aria-label="Más guías">
-          <h2>Más guías</h2>
-          <ul>{LEGAL_PAGES.filter((p) => p.href !== `/${page.slug}`).map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul>
-        </nav>
-      </aside>
-    </div>
-  </article>
-  {page.faq && <Faq items={page.faq} />}
-</Base>
-<style>
-  .art-head { padding: 40px 0 56px; }
-  .art-inner { padding-left: clamp(24px, 6vw, 72px); }
-  .crumbs { font-size: .88rem; color: var(--ink-soft); margin-bottom: 18px; font-weight: 600; }
-  .crumbs a { color: var(--ink-soft); }
-  .art h1 { font-size: clamp(2.3rem, 5.6vw, 4.4rem); max-width: 16ch; }
-  .art-intro { font-size: 1.2rem; color: var(--ink-soft); max-width: 58ch; }
-  .art-layout { display: grid; gap: 48px; padding-top: 24px; padding-bottom: 96px; }
-  .prose p, .prose li { font-size: 1.08rem; }
-  .art-side { display: grid; gap: 28px; align-content: start; }
-  .side-cta { padding: 24px; border-radius: var(--r-lg); background: var(--pen-wash); }
-  .side-cta .hand { font-size: 1.6rem; margin: 0 0 8px; }
-  .art-side h2 { font-size: 1.1rem; }
-  .art-side ul { padding-left: 18px; display: grid; gap: 8px; }
-  @media (min-width: 1024px) { .art-layout { grid-template-columns: 1fr 300px; } .art-side { position: sticky; top: calc(var(--header-h) + 24px); } }
-</style>
+<DocLayout title={page.title} description={page.description} h1={page.h1} intro={page.intro} crumb={{ name: 'Validez legal', href: '/firma-electronica-vs-firma-digital' }} toc={toc} related={related} jsonLd={jsonLd}>
+  {sections.map((s) => (
+    <section>
+      <h2 id={slug(s.h)}>{s.h}</h2>
+      {s.p.map((p) => <p>{p}</p>)}
+    </section>
+  ))}
+  {page.sources && (
+    <section>
+      <h2 id="fuentes">Fuentes</h2>
+      <ol class="sources">{page.sources.map((s) => <li><a href={s.url} rel="noopener noreferrer nofollow" target="_blank">{s.label}<span class="sr-only"> (abre en otra pestaña)</span> ↗</a></li>)}</ol>
+    </section>
+  )}
+  {notice && (
+    <aside class="note" aria-label="Aviso">
+      <span class="hand note-label">ojo:</span>
+      {notice.p.map((p) => <p>{p}</p>)}
+    </aside>
+  )}
+  <Fragment slot="after">{page.faq && <Faq items={page.faq} />}</Fragment>
+</DocLayout>

@@ -1,14 +1,22 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import './app.css';
 import { Icon } from './Icon';
 import { SignaturePad, type PadHandle } from './SignaturePad';
-import { INK_COLORS, SIGN_FONTS, typedSignature, saveSig } from './lib/signature';
+import { SIGN_FONTS, typedSignature, saveSig } from './lib/signature';
+import { InkControls } from './InkControls';
+import { DEFAULT_INK, loadInk, saveInk, type InkPrefs } from './lib/brushes';
 
 /** Generador de firma: dibuja o escribe, descarga PNG transparente y guárdala en el dispositivo. */
 export default function CreateSignature() {
   const pad = useRef<PadHandle>(null);
   const [mode, setMode] = useState<'draw' | 'type'>('draw');
-  const [color, setColor] = useState<string>(INK_COLORS[0].value);
+  const [ink, setInkState] = useState<InkPrefs>(DEFAULT_INK);
+  useEffect(() => setInkState(loadInk()), []);
+  const color = ink.color;
+  const setInk = (v: InkPrefs) => {
+    setInkState(v);
+    saveInk(v);
+  };
   const [text, setText] = useState('');
   const [font, setFont] = useState(0);
   const [empty, setEmpty] = useState(true);
@@ -45,14 +53,10 @@ export default function CreateSignature() {
           Escribir
         </button>
       </div>
-      <div class="colors" role="radiogroup" aria-label="Color de tinta">
-        {INK_COLORS.map((c) => (
-          <button key={c.id} type="button" role="radio" aria-checked={color === c.value} aria-label={c.label} class="swatch" style={{ '--sw': c.value } as never} onClick={() => setColor(c.value)} />
-        ))}
-      </div>
+      <InkControls value={ink} onChange={setInk} showBrushes={mode === 'draw'} />
       {mode === 'draw' ? (
         <>
-          <SignaturePad ref={pad} color={color} onChange={setEmpty} guide="Firma aquí con tu dedo o mouse" />
+          <SignaturePad ref={pad} color={color} brush={ink.brush} thickness={ink.thickness} onChange={setEmpty} guide="Firma aquí con tu dedo o mouse" />
           <div class="row-end" style={{ marginTop: 0 }}>
             <button type="button" class="btn btn--ghost btn--sm" disabled={empty} onClick={() => pad.current?.undo()}>
               <Icon name="undo" /> Deshacer

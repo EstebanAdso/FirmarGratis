@@ -1,0 +1,104 @@
+---
+// Plantilla de lectura (artículos y páginas legales): hoja de cuaderno con margen continuo,
+// índice lateral fijo en computador y llamada a firmar.
+import Base from '../layouts/Base.astro';
+import Highlight from './Highlight.astro';
+import Icon from './Icon.astro';
+
+interface TocItem { id: string; label: string }
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  intro?: string;
+  crumb: { name: string; href?: string };
+  updated?: string;
+  toc?: TocItem[];
+  related?: { href: string; name: string }[];
+  jsonLd?: Record<string, unknown>[];
+}
+const { title, description, h1, intro, crumb, updated, toc = [], related = [], jsonLd = [] } = Astro.props;
+---
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <article class="doc">
+    <header class="doc-head grid-paper margin-line">
+      <div class="wrap doc-inner">
+        <nav class="crumbs" aria-label="Ruta">
+          <a href="/">Inicio</a><span aria-hidden="true">/</span>{crumb.href ? <a href={crumb.href}>{crumb.name}</a> : <span>{crumb.name}</span>}
+        </nav>
+        <h1><Highlight text={h1} /></h1>
+        {intro && <p class="doc-intro">{intro}</p>}
+        {updated && <p class="doc-updated hand">actualizado el {updated}</p>}
+      </div>
+    </header>
+
+    <div class="doc-body grid-paper grid-paper--soft margin-line">
+      <div class="wrap doc-inner doc-layout">
+        <div class="prose doc-prose">
+          <slot />
+        </div>
+        <aside class="doc-side" aria-label="En esta página">
+          {toc.length > 0 && (
+            <nav class="doc-toc" aria-label="Contenido">
+              <p class="doc-toc-title">En esta página</p>
+              <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+            </nav>
+          )}
+          <div class="side-cta">
+            <p class="hand">¿listo para firmar?</p>
+            <a class="btn" href="/firmar"><Icon name="sign" /> Firmar gratis</a>
+          </div>
+          {related.length > 0 && (
+            <nav class="doc-related" aria-label="Más guías">
+              <p class="doc-toc-title">Más guías</p>
+              <div class="chips">{related.map((r) => <a class="chip" href={r.href}>{r.name}</a>)}</div>
+            </nav>
+          )}
+        </aside>
+      </div>
+    </div>
+  </article>
+  <slot name="after" />
+</Base>
+
+<style>
+  .doc-head { padding: 40px 0 48px; border-bottom: 1px solid var(--paper-grid-strong); }
+  .doc-inner { padding-left: var(--inset); }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 14px; font-weight: 600; }
+  .crumbs a { color: var(--ink-soft); display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; margin: 0 -4px; }
+  .crumbs a:hover { color: var(--pen); }
+  .doc h1 { font-size: clamp(2.3rem, 5.4vw, 4.2rem); max-width: 16ch; margin-bottom: 0.35em; }
+  .doc-intro { font-size: clamp(1.08rem, 1.6vw, 1.22rem); color: var(--ink-soft); max-width: 58ch; margin: 0; }
+  .doc-updated { margin: 14px 0 0; font-size: 1.35rem; transform: rotate(-1deg); transform-origin: left; }
+
+  .doc-body { padding: 56px 0 96px; }
+  .doc-layout { display: grid; gap: 48px; }
+  .doc-prose :global(p), .doc-prose :global(li) { font-size: 1.08rem; }
+  /* Las secciones flotan sobre la hoja: fondo de papel detrás del texto para que la cuadrícula no estorbe */
+  .doc-prose { background: color-mix(in srgb, var(--paper) 88%, transparent); border-radius: var(--r-md); }
+
+  .doc-side { display: grid; gap: 20px; align-content: start; }
+  .doc-toc, .doc-related { padding: 20px; border-radius: var(--r-lg); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+  .doc-toc-title { margin: 0 0 10px; font: 700 0.8rem var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+  .doc-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: toc; }
+  .doc-toc li { counter-increment: toc; }
+  .doc-toc a {
+    display: grid; grid-template-columns: 24px 1fr; gap: 6px; align-items: baseline;
+    padding: 8px 8px; border-radius: var(--r-sm); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.94rem; line-height: 1.35;
+  }
+  .doc-toc a::before { content: counter(toc); color: var(--pen); font: 700 0.85rem var(--f-display); }
+  .doc-toc a:hover { background: var(--pen-wash); color: var(--pen-deep); }
+  .side-cta { padding: 22px; border-radius: var(--r-lg); background: var(--pen-wash); display: grid; gap: 10px; justify-items: start; }
+  .side-cta .hand { font-size: 1.6rem; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Tablet: barra lateral debajo, con la llamada en una sola fila */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .side-cta { grid-auto-flow: column; justify-content: space-between; align-items: center; }
+  }
+  @media (max-width: 1023px) { .doc-toc { display: none; } }
+  @media (min-width: 1024px) {
+    .doc-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 64px; }
+    .doc-side { position: sticky; top: calc(var(--header-h) + 24px); }
+  }
+</style>

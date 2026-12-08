@@ -110,6 +110,12 @@ Rechaza: crema + serif editorial, azul SaaS genérico con tarjetas iguales, neó
 - Escritorio (≥ 1024): barra superior completa con herramientas visibles. Tablet (640–1023): barra compacta + menú de herramientas desplegable. Celular (< 640): barra mínima (logo + botón Firmar) y barra inferior fija con 4 destinos al alcance del pulgar.
 - Editor: escritorio = miniaturas a la izquierda, hoja al centro, panel de firmas a la derecha. Celular = hoja a pantalla completa, barra de herramientas inferior, hojas deslizables (bottom sheets) para firmas y páginas.
 
+### Sistema de alineación (obligatorio)
+
+- `--margin-x`: distancia del borde del contenedor (`.wrap`) a la línea roja del margen.
+- `--inset`: dónde empieza TODO el texto (justo a la derecha de la línea). Héroes, cuerpos, FAQ, artículos, 404 y header/footer (≥1024px) usan `padding-left: var(--inset)`.
+- `.margin-line::before` se posiciona relativo al contenedor, nunca al borde de la pantalla.
+
 ## Elevation & Depth
 
 - La hoja del documento se eleva con sombra de papel: `0 1px 2px rgb(20 33 61 / .08), 0 12px 32px -12px rgb(20 33 61 / .22)`.
@@ -126,7 +132,10 @@ Rechaza: crema + serif editorial, azul SaaS genérico con tarjetas iguales, neó
 - **Botón primario**: tinta azul, texto blanco, 52 px de alto mínimo en móvil.
 - **Chip de herramienta**: lavado azul, píldora.
 - **Zona de soltar**: hoja cuadriculada con borde discontinuo y la anotación manuscrita "suelta tu documento aquí ↓".
-- **Firma colocada**: imagen PNG transparente, asas de redimensión de 44 px táctiles, botón eliminar.
+- **Firma colocada**: imagen PNG transparente; asa de tamaño (abajo-derecha) y botón quitar (arriba-izquierda) de 30 px con área táctil de 48 px.
+- **Tinta**: negro por defecto; azul bolígrafo y rojo como alternativas. Pinceles (perfect-freehand): Bolígrafo, Pluma, Marcador, Pincel; grosores Fino/Medio/Grueso. La vista previa del trazo siempre sobre papel blanco.
+- **Barras oscuras fijas** (barra de selección del editor) y **papel amarillo fijo** (aviso de colocación) no cambian con el tema: deben ser legibles en claro y oscuro.
+- **Lectura** (artículos y legales): plantilla `DocLayout` con hoja de cuaderno continua, índice lateral y notas `.note` para avisos.
 - **Nota al margen**: texto Caveat en `pen-blue` con flecha SVG dibujada a mano.
 
 ## Do's and Don'ts

@@ -57,16 +57,18 @@ export function DropZone({ onFile, compact = false, hint }: Props) {
       }}
     >
       <input ref={input} type="file" accept={ACCEPT} class="sr-only" id="fg-file" onChange={(e) => take((e.target as HTMLInputElement).files?.[0])} />
-      <svg class="dz-arrow" viewBox="0 0 120 60" aria-hidden="true">
-        <path d="M6 10c30-8 70 2 86 30" />
-        <path d="M80 36l12 6 3-13" />
-      </svg>
       <p class="dz-note hand" aria-hidden="true">
         {hint ?? 'suelta tu documento aquí'}
       </p>
-      <label for="fg-file" class="btn dz-btn" aria-busy={busy}>
-        <Icon name="upload" /> {busy ? 'Abriendo…' : 'Elegir documento'}
-      </label>
+      <div class="dz-cta">
+        <svg class="dz-arrow" viewBox="0 0 74 46" aria-hidden="true">
+          <path d="M4 4c22 0 46 10 60 32" />
+          <path d="M52 34l12 4 1-12" />
+        </svg>
+        <label for="fg-file" class="btn dz-btn" aria-busy={busy}>
+          <Icon name="upload" /> {busy ? 'Abriendo…' : 'Elegir documento'}
+        </label>
+      </div>
       <p class="dz-formats">PDF · Word (.docx) · JPG · PNG</p>
       <p class="dz-privacy">
         <Icon name="lock" size={16} /> No se sube a ningún servidor

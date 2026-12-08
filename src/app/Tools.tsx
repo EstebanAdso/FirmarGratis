@@ -48,9 +48,10 @@ function Result({ bytes, name, onReset }: { bytes: Uint8Array; name: string; onR
   );
 }
 
-function Picker({ accept, multiple, label, capture, onFiles }: { accept: string; multiple?: boolean; label: string; capture?: boolean; onFiles: (f: File[]) => void }) {
+function Picker({ accept, multiple, label, capture, onFiles, zone }: { accept: string; multiple?: boolean; label: string; capture?: boolean; onFiles: (f: File[]) => void; zone?: { hint: string; formats: string } }) {
   const id = useRef(`pk-${label.length}-${accept.length}-${multiple ? 1 : 0}-${capture ? 1 : 0}`).current;
   const ref = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
   // Si la persona eligió un archivo antes de que cargara el JavaScript (celulares lentos), procesarlo ahora.
   useEffect(() => {
     const el = ref.current;
@@ -60,24 +61,49 @@ function Picker({ accept, multiple, label, capture, onFiles }: { accept: string;
       onFiles(fs);
     }
   }, []);
+  const input = (
+    <input
+      id={id}
+      ref={ref}
+      type="file"
+      class="sr-only"
+      accept={accept}
+      multiple={multiple}
+      {...(capture ? { capture: 'environment' } : {})}
+      onChange={(e) => {
+        const el = e.target as HTMLInputElement;
+        const fs = Array.from(el.files ?? []);
+        el.value = '';
+        if (fs.length) onFiles(fs);
+      }}
+    />
+  );
+  if (zone)
+    return (
+      <label
+        class={`picker-zone ${over ? 'is-over' : ''}`}
+        for={id}
+        onDragOver={(e) => (e.preventDefault(), setOver(true))}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          const fs = Array.from(e.dataTransfer?.files ?? []);
+          if (fs.length) onFiles(multiple ? fs : fs.slice(0, 1));
+        }}
+      >
+        <p class="hand" aria-hidden="true">{zone.hint}</p>
+        <span class="btn pz-btn">
+          <Icon name={capture ? 'camera' : 'upload'} /> {label}
+        </span>
+        <small>{zone.formats}</small>
+        {input}
+      </label>
+    );
   return (
     <label class="btn btn--ghost" for={id}>
       <Icon name={capture ? 'camera' : 'upload'} /> {label}
-      <input
-        id={id}
-        ref={ref}
-        type="file"
-        class="sr-only"
-        accept={accept}
-        multiple={multiple}
-        {...(capture ? { capture: 'environment' } : {})}
-        onChange={(e) => {
-          const el = e.target as HTMLInputElement;
-          const fs = Array.from(el.files ?? []);
-          el.value = '';
-          if (fs.length) onFiles(fs);
-        }}
-      />
+      {input}
     </label>
   );
 }
@@ -150,10 +176,10 @@ function Merge() {
             </span>
             <span class="acts">
               <button type="button" class="btn btn--ghost btn--icon" aria-label={`Subir ${f.file.name}`} onClick={() => setFiles((a) => move(a, i, -1))} disabled={i === 0}>
-                <Icon name="chevronLeft" />
+                <Icon name="chevronUp" />
               </button>
               <button type="button" class="btn btn--ghost btn--icon" aria-label={`Bajar ${f.file.name}`} onClick={() => setFiles((a) => move(a, i, 1))} disabled={i === files.length - 1}>
-                <Icon name="chevronRight" />
+                <Icon name="chevronDown" />
               </button>
               <button type="button" class="btn btn--ghost btn--icon danger" aria-label={`Quitar ${f.file.name}`} onClick={() => setFiles((a) => a.filter((x) => x.id !== f.id))}>
                 <Icon name="trash" />
@@ -162,15 +188,23 @@ function Merge() {
           </li>
         ))}
       </ul>
-      <Picker accept=".pdf,application/pdf" multiple label={files.length ? 'Agregar más PDF' : 'Elegir archivos PDF'} onFiles={add} />
+      <Picker
+        accept=".pdf,application/pdf"
+        multiple
+        label={files.length ? 'Agregar más PDF' : 'Elegir archivos PDF'}
+        onFiles={add}
+        zone={files.length ? undefined : { hint: 'suelta tus PDF aquí', formats: 'Puedes elegir varios a la vez' }}
+      />
       {err && (
         <p class="error" role="alert">
           {err}
         </p>
       )}
-      <button type="button" class="btn btn-block" disabled={files.length < 2 || busy} onClick={run}>
-        <Icon name="merge" /> {busy ? 'Uniendo…' : files.length < 2 ? 'Elige al menos 2 PDF' : `Unir ${files.length} PDF`}
-      </button>
+      {files.length > 0 && (
+        <button type="button" class="btn btn-block" disabled={files.length < 2 || busy} onClick={run}>
+          <Icon name="merge" /> {busy ? 'Uniendo…' : files.length < 2 ? 'Agrega otro PDF para unir' : `Unir ${files.length} PDF`}
+        </button>
+      )}
     </div>
   );
 }
@@ -272,10 +306,10 @@ function ImagesToPdf({ scan }: { scan: boolean }) {
               </span>
               <span class="acts">
                 <button type="button" class="btn btn--ghost btn--icon" aria-label="Mover antes" onClick={() => setImgs((a) => move(a, i, -1))} disabled={i === 0}>
-                  <Icon name="chevronLeft" />
+                  <Icon name="chevronUp" />
                 </button>
                 <button type="button" class="btn btn--ghost btn--icon" aria-label="Mover después" onClick={() => setImgs((a) => move(a, i, 1))} disabled={i === imgs.length - 1}>
-                  <Icon name="chevronRight" />
+                  <Icon name="chevronDown" />
                 </button>
                 <button type="button" class="btn btn--ghost btn--icon danger" aria-label="Quitar" onClick={() => setImgs((a) => a.filter((x) => x.id !== f.id))}>
                   <Icon name="trash" />
@@ -285,43 +319,60 @@ function ImagesToPdf({ scan }: { scan: boolean }) {
           ))}
         </ul>
       )}
-      <div class="options-row">
-        {scan && <Picker accept="image/*" capture label={imgs.length ? 'Tomar otra foto' : 'Tomar foto del documento'} onFiles={add} />}
-        <Picker accept="image/*" multiple label={scan ? 'Elegir de la galería' : imgs.length ? 'Agregar más imágenes' : 'Elegir imágenes'} onFiles={add} />
-      </div>
-      <div class="options-row">
-        <span class="muted">Tamaño:</span>
-        <div class="seg" role="group" aria-label="Tamaño de página">
-          <button type="button" aria-pressed={fit === 'a4'} onClick={() => setFit('a4')}>
-            Hoja A4
-          </button>
-          <button type="button" aria-pressed={fit === 'original'} onClick={() => setFit('original')}>
-            Tamaño original
-          </button>
-        </div>
-      </div>
-      <div class="options-row">
-        <span class="muted">Mejorar:</span>
-        <div class="seg" role="group" aria-label="Filtro">
-          <button type="button" aria-pressed={filter === 'color'} onClick={() => setFilter('color')}>
-            Color
-          </button>
-          <button type="button" aria-pressed={filter === 'doc'} onClick={() => setFilter('doc')}>
-            Documento
-          </button>
-          <button type="button" aria-pressed={filter === 'bw'} onClick={() => setFilter('bw')}>
-            Blanco y negro
-          </button>
-        </div>
-      </div>
+      {imgs.length === 0 ? (
+        <>
+          {scan ? (
+            <>
+              <Picker accept="image/*" capture label="Tomar foto del documento" onFiles={add} zone={{ hint: 'apunta la cámara a la hoja', formats: 'Una foto por página · luz pareja, sin sombras' }} />
+              <Picker accept="image/*" multiple label="O elegir fotos de la galería" onFiles={add} />
+            </>
+          ) : (
+            <Picker accept="image/*" multiple label="Elegir imágenes" onFiles={add} zone={{ hint: 'suelta tus fotos aquí', formats: 'JPG · PNG · WEBP — varias a la vez' }} />
+          )}
+        </>
+      ) : (
+        <>
+          <div class="options-row">
+            {scan && <Picker accept="image/*" capture label="Tomar otra foto" onFiles={add} />}
+            <Picker accept="image/*" multiple label={scan ? 'Agregar de la galería' : 'Agregar más imágenes'} onFiles={add} />
+          </div>
+          <div class="options-row">
+            <span class="muted">Tamaño de página</span>
+            <div class="seg" role="group" aria-label="Tamaño de página">
+              <button type="button" aria-pressed={fit === 'a4'} onClick={() => setFit('a4')}>
+                Hoja A4
+              </button>
+              <button type="button" aria-pressed={fit === 'original'} onClick={() => setFit('original')}>
+                Original
+              </button>
+            </div>
+          </div>
+          <div class="options-row">
+            <span class="muted">Mejorar imagen</span>
+            <div class="seg" role="group" aria-label="Filtro">
+              <button type="button" aria-pressed={filter === 'color'} onClick={() => setFilter('color')}>
+                Color
+              </button>
+              <button type="button" aria-pressed={filter === 'doc'} onClick={() => setFilter('doc')}>
+                Documento
+              </button>
+              <button type="button" aria-pressed={filter === 'bw'} onClick={() => setFilter('bw')}>
+                B/N
+              </button>
+            </div>
+          </div>
+        </>
+      )}
       {err && (
         <p class="error" role="alert">
           {err}
         </p>
       )}
-      <button type="button" class="btn btn-block" disabled={!imgs.length || !!busy} onClick={run}>
-        <Icon name="file" /> {busy || (imgs.length ? `Crear PDF (${imgs.length} pág.)` : 'Agrega al menos una imagen')}
-      </button>
+      {imgs.length > 0 && (
+        <button type="button" class="btn btn-block" disabled={!!busy} onClick={run}>
+          <Icon name="file" /> {busy || `Crear PDF (${imgs.length} pág.)`}
+        </button>
+      )}
     </div>
   );
 }
@@ -348,7 +399,7 @@ function WordToPdf() {
   if (out) return <Result bytes={out.bytes} name={out.name} onReset={() => setOut(null)} />;
   return (
     <div class="tool-app">
-      <Picker accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" label="Elegir archivo Word (.docx)" onFiles={go} />
+      <Picker accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" label="Elegir archivo Word" onFiles={go} zone={{ hint: 'suelta tu Word aquí', formats: 'Archivos .docx' }} />
       {busy && (
         <p role="status" class="muted">
           {busy}
@@ -359,7 +410,6 @@ function WordToPdf() {
           {err}
         </p>
       )}
-      <p class="muted small">La conversión ocurre en tu dispositivo. Los diseños muy complejos pueden verse ligeramente distintos al original.</p>
     </div>
   );
 }
@@ -418,7 +468,7 @@ function Organize() {
   if (!doc)
     return (
       <div class="tool-app">
-        <Picker accept=".pdf,application/pdf" label="Elegir PDF" onFiles={open} />
+        <Picker accept=".pdf,application/pdf" label="Elegir PDF" onFiles={open} zone={{ hint: 'suelta tu PDF aquí', formats: 'Verás todas sus páginas' }} />
         {err && (
           <p class="error" role="alert">
             {err}
@@ -433,7 +483,9 @@ function Organize() {
       <div class="page-grid">
         {pages.map((p, i) => (
           <div class={`pg-card ${p.removed ? 'is-removed' : ''}`} key={p.src}>
-            <MiniPage doc={doc} index={p.src} size={sizes[p.src]!} rot={p.rot} />
+            <span class="pg-box">
+              <MiniPage doc={doc} index={p.src} size={sizes[p.src]!} rot={p.rot} />
+            </span>
             <small class="muted">Pág. {i + 1}</small>
             <div class="pg-acts">
               <button type="button" class="btn btn--ghost btn--icon" aria-label={`Mover página ${i + 1} antes`} disabled={i === 0} onClick={() => setPages((a) => move(a, i, -1))}>
@@ -477,7 +529,16 @@ function MiniPage({ doc, index, size, rot }: { doc: PDFDocumentProxy; index: num
     return () => job.cancel();
   }, [doc, index]);
   return (
-    <span class="thumb-paper" style={{ aspectRatio: `${size.w} / ${size.h}`, transform: `rotate(${rot}deg)`, transition: 'transform .25s' }}>
+    <span
+      class="thumb-paper"
+      style={{
+        aspectRatio: `${size.w} / ${size.h}`,
+        // Cabe en la caja 3:4: las páginas verticales se ajustan por alto, las horizontales por ancho
+        ...(size.w / size.h < 0.75 ? { height: '100%', width: 'auto' } : { width: '100%', height: 'auto' }),
+        transform: `rotate(${rot}deg) scale(${rot % 180 ? 0.75 : 1})`,
+        transition: 'transform .25s',
+      }}
+    >
       <canvas ref={c} />
     </span>
   );

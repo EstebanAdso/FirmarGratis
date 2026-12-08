@@ -21,7 +21,8 @@
     "prebuild": "node scripts/copy-pdfjs.mjs",
     "test:all": "npm run build && vitest run && playwright test",
     "assets": "node scripts/gen-assets.mjs",
-    "screens": "node scripts/screens.mjs"
+    "screens": "node scripts/screens.mjs",
+    "audit": "node scripts/audit.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
@@ -40,6 +41,7 @@
     "fastify": "^5.12.8",
     "html2canvas-pro": "^2.5.0",
     "pdfjs-dist": "^6.5.438",
+    "perfect-freehand": "^1.2.3",
     "preact": "^10.29.8"
   },
   "devDependencies": {

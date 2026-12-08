@@ -7,7 +7,7 @@ import DropZone from '../app/DropZone';
 import CreateSignature from '../app/CreateSignature';
 import Tools from '../app/Tools';
 import type { Landing } from '../data/landings';
-import { TOOLS, SITE } from '../data/site';
+import { TOOLS, LEGAL_PAGES, SITE } from '../data/site';
 
 interface Props { page: Landing; crumbs?: { name: string; href: string }[] }
 const { page, crumbs = [] } = Astro.props;
@@ -26,53 +26,62 @@ const jsonLd: Record<string, unknown>[] = [
   { '@context': 'https://schema.org', '@type': 'WebPage', url, name: page.title, inLanguage: 'es', isAccessibleForFree: true },
 ];
 if (page.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: page.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
-const related = page.related.map((r) => TOOLS.find((t) => t.href === r)).filter(Boolean);
+// Relacionadas: herramientas y guías, siempre al menos 3
+const pool = [...TOOLS.map((t) => ({ href: t.href, name: t.name, short: t.short, icon: t.icon })), ...LEGAL_PAGES.map((l) => ({ href: l.href, name: l.name, short: 'Guía en lenguaje sencillo', icon: 'info' as const }))];
+const related = [...page.related, '/firmar-pdf', '/crear-firma', '/herramientas/escanear-documento', '/firma-electronica-vs-firma-digital']
+  .filter((h, i, a) => a.indexOf(h) === i && h !== `/${page.slug}`)
+  .map((h) => pool.find((t) => t.href === h))
+  .filter((t): t is (typeof pool)[number] => !!t)
+  .slice(0, 3);
 const toolMode = ['merge', 'images', 'scan', 'word', 'organize'].includes(page.island) ? (page.island as 'merge') : null;
+const title = page.h1.replace(/\*/g, '');
 ---
 <Base title={page.title} description={page.description} jsonLd={jsonLd}>
   <section class="lp-hero grid-paper margin-line">
-    <div class="wrap lp-grid">
-      <div class="lp-copy">
-        <nav class="crumbs" aria-label="Ruta">
-          <a href="/">Inicio</a>{crumbs.map((c) => <> / <a href={c.href}>{c.name}</a></>)}
-        </nav>
-        <h1><Highlight text={page.h1} /></h1>
-        <p class="lp-lead">{page.lead}</p>
-        <ol class="lp-steps">
-          {page.steps.map(([n, t], i) => <li><b>{i + 1}</b><span><strong>{n}.</strong> {t}</span></li>)}
+    <div class="wrap lp-wrap">
+      <nav class="crumbs" aria-label="Ruta">
+        <a href="/">Inicio</a>
+        {crumbs.map((c) => <><span aria-hidden="true">/</span><a href={c.href}>{c.name}</a></>)}
+        <span aria-hidden="true">/</span><span aria-current="page">{title}</span>
+      </nav>
+      <div class="lp-grid">
+        <div class="lp-copy">
+          <h1><Highlight text={page.h1} /></h1>
+          <p class="lp-lead">{page.lead}</p>
+        </div>
+        <div class="lp-app">
+          {page.island === 'drop' && <DropZone client:load hint={page.hint} />}
+          {page.island === 'create' && <div class="app-card"><CreateSignature client:load /></div>}
+          {toolMode && <div class="app-card"><Tools client:load mode={toolMode} /></div>}
+          {page.island !== 'drop' && <p class="lp-privacy"><Icon name="lock" size={18} /> <span>Procesado en tu dispositivo. Nada se sube a internet.</span></p>}
+        </div>
+        <ol class="lp-steps" aria-label="Cómo funciona">
+          {page.steps.map(([n, t], i) => <li><b aria-hidden="true">{i + 1}</b><span><strong>{n}.</strong> {t}</span></li>)}
         </ol>
-      </div>
-      <div class="lp-app">
-        {page.island === 'drop' && <DropZone client:load hint={page.hint} />}
-        {page.island === 'create' && <div class="app-card"><CreateSignature client:load /></div>}
-        {toolMode && <div class="app-card"><Tools client:load mode={toolMode} /></div>}
-        <p class="lp-privacy"><Icon name="lock" size={18} /> Procesado en tu dispositivo. Nada se sube a internet.</p>
       </div>
     </div>
   </section>
 
   <section class="lp-body">
-    <div class="wrap lp-body-grid">
+    <div class="wrap lp-wrap lp-body-grid">
       <div class="prose">
         <h2>Lo que debes saber</h2>
         {page.body.map((p) => <p>{p}</p>)}
       </div>
-      {related.length > 0 && (
-        <aside class="lp-related" aria-label="Herramientas relacionadas">
-          <h2>También te puede servir</h2>
-          <ul>
-            {related.map((t) => (
-              <li>
-                <a href={t!.href}>
-                  <span class="rel-ico"><Icon name={t!.icon} size={20} /></span>
-                  <span><strong>{t!.name}</strong><small>{t!.short}</small></span>
-                  <Icon name="chevronRight" size={18} class="rel-go" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
+      <aside class="lp-related" aria-label="Herramientas relacionadas">
+        <h2>También te puede servir</h2>
+        <ul>
+          {related.map((t) => (
+            <li>
+              <a href={t.href}>
+                <span class="rel-ico"><Icon name={t.icon} size={20} /></span>
+                <span><strong>{t.name}</strong><small>{t.short}</small></span>
+                <Icon name="chevronRight" size={18} class="rel-go" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
     </div>
   </section>
 
@@ -80,52 +89,53 @@ const toolMode = ['merge', 'images', 'scan', 'word', 'organize'].includes(page.i
 </Base>
 
 <style>
-  .lp-hero { padding: 40px 0 72px; }
-  .lp-grid { display: grid; gap: 40px 56px; align-items: start; padding-left: clamp(24px, 6vw, 72px); }
+  /* Contenedor común: texto a la derecha del margen rojo, con aire simétrico a la derecha */
+  .lp-wrap { padding-left: var(--inset); padding-right: var(--margin-x); }
+  .lp-hero { padding: 24px 0 56px; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 0.9rem; color: var(--ink-soft); font-weight: 600; margin-bottom: 8px; }
+  .crumbs a { color: var(--ink-soft); display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: var(--paper-grid-strong); }
+  .crumbs a:hover { color: var(--pen); }
+  .crumbs [aria-current] { color: var(--ink); }
+  /* Celular: título → herramienta → pasos (la acción principal se ve sin bajar) */
+  .lp-grid { display: grid; gap: 28px; grid-template-areas: 'copy' 'app' 'steps'; }
+  .lp-copy { grid-area: copy; }
+  .lp-app { grid-area: app; display: grid; gap: 12px; align-content: start; }
+  .lp-steps { grid-area: steps; }
+  .lp-copy h1 { font-size: clamp(2.3rem, 6.4vw, 4.3rem); max-width: 14ch; margin-bottom: 0.3em; }
+  .lp-lead { font-size: clamp(1.06rem, 1.5vw, 1.2rem); color: var(--ink-soft); max-width: 46ch; margin: 0; }
+  .lp-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 52ch; }
+  .lp-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; text-wrap: pretty; }
+  .lp-steps b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pen); color: var(--on-pen, #fff); font: 800 0.95rem var(--f-display); margin-top: -3px; }
+  /* Tablet y computador: dos columnas; la herramienta centrada frente al título y los pasos */
+  @media (min-width: 768px) {
+    .lp-hero { padding: 32px 0 80px; }
+    .lp-grid { grid-template-columns: 1.05fr 0.95fr; grid-template-areas: 'copy app' 'steps app'; gap: 28px clamp(28px, 4vw, 64px); align-items: center; }
+    .lp-copy { align-self: end; }
+    .lp-steps { align-self: start; }
+    .lp-app { align-self: center; }
+  }
   @media (min-width: 1024px) {
-    .lp-hero { padding: 56px 0 96px; }
-    /* La herramienta queda centrada frente al título, no pegada arriba */
-    .lp-grid { grid-template-columns: 1.05fr 0.95fr; align-items: center; min-height: calc(100dvh - var(--header-h) - 152px); }
-    .lp-app :global(.dropzone) { min-height: 360px; align-content: center; }
-    .app-card { min-height: 360px; display: grid; align-content: center; }
+    .lp-hero { padding: 40px 0 96px; }
+    .lp-app :global(.dropzone) { min-height: 340px; align-content: center; }
   }
-  .crumbs { font-size: .88rem; color: var(--ink-soft); margin-bottom: 18px; font-weight: 600; }
-  .crumbs a { color: var(--ink-soft); }
-  .lp-copy h1 { font-size: clamp(2.3rem, 5.4vw, 4.3rem); max-width: 14ch; }
-  .lp-lead { font-size: 1.18rem; color: var(--ink-soft); max-width: 46ch; }
-  .lp-steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; max-width: 52ch; }
-  .lp-steps li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
-  .lp-steps b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pen); color: var(--on-pen, #fff); font: 800 1rem var(--f-display); }
-  .lp-app { display: grid; gap: 12px; }
-  /* Selector de archivos de las herramientas con aspecto de zona para soltar */
-  .app-card :global(.tool-app > label.btn--ghost),
-  .app-card :global(.tool-app > .options-row:first-child > label.btn--ghost) {
-    min-height: 132px; flex-direction: column; gap: 8px; font-size: 1.05rem;
-    box-shadow: none; border: 2.5px dashed var(--paper-grid-strong); border-radius: var(--r-lg);
-    background: color-mix(in srgb, var(--pen-wash) 45%, transparent); color: var(--pen-deep);
-  }
-  .app-card :global(.tool-app > label.btn--ghost svg),
-  .app-card :global(.tool-app > .options-row:first-child > label.btn--ghost svg) { width: 28px; height: 28px; }
-  .app-card :global(.tool-app > .options-row:first-child) { display: grid; grid-template-columns: 1fr; }
-  @media (min-width: 1024px) {
-    .app-card :global(.tool-app > label.btn--ghost:only-child),
-    .app-card :global(.tool-app > label.btn--ghost:first-child:nth-last-child(2)) { min-height: 280px; }
-  }
-  .app-card { background: var(--paper); border-radius: var(--r-lg); padding: clamp(16px, 3vw, 28px); box-shadow: var(--shadow-paper); }
-  .lp-privacy { display: flex; gap: 8px; align-items: center; font-weight: 650; color: var(--success); font-size: .92rem; margin: 0; }
-  /* Bloque inferior: alineado con el contenido del héroe (respeta el margen rojo) */
-  .lp-body { padding: 80px 0 96px; border-top: 1px solid var(--line); }
-  .lp-body-grid { display: grid; gap: 40px 64px; padding-left: clamp(24px, 6vw, 72px); }
-  @media (min-width: 1024px) { .lp-body-grid { grid-template-columns: 1.2fr 0.8fr; align-items: start; } }
+  .app-card { background: var(--paper); border-radius: var(--r-lg); padding: clamp(16px, 2.6vw, 28px); box-shadow: var(--shadow-paper); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .app-card { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-paper); } }
+  .lp-privacy { display: flex; gap: 8px; align-items: flex-start; font-weight: 650; color: var(--success); font-size: 0.92rem; margin: 0; text-wrap: pretty; }
+  .lp-privacy :global(svg) { flex: none; margin-top: 2px; }
+
+  /* Bloque inferior */
+  .lp-body { padding: 48px 0 32px; border-top: 1px solid var(--line); }
+  .lp-body-grid { display: grid; gap: 32px 64px; }
+  @media (min-width: 1024px) { .lp-body { padding: 64px 0 40px; } .lp-body-grid { grid-template-columns: 1.2fr 0.8fr; align-items: start; } }
   .lp-body h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
   .lp-body .prose p { font-size: 1.1rem; color: var(--ink-soft); }
-  .lp-related { padding: 24px; border-radius: var(--r-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
-  .lp-related h2 { font-size: 1.15rem; margin-bottom: 12px; }
-  .lp-related ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .lp-related a { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-md); color: var(--ink); text-decoration: none; }
+  .lp-related { padding: 20px; border-radius: var(--r-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .lp-related h2 { font-size: 1.1rem; margin: 4px 4px 10px; }
+  .lp-related ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .lp-related a { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; min-height: 56px; padding: 8px; border-radius: var(--r-md); color: var(--ink); text-decoration: none; }
   .lp-related a:hover { background: var(--pen-wash); }
   .lp-related strong { display: block; font-weight: 700; }
   .lp-related small { color: var(--ink-soft); font-size: 0.88rem; }
-  .rel-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--pen-wash); color: var(--pen); }
+  .rel-ico { width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--pen-wash); color: var(--pen); }
   .lp-related :global(.rel-go) { color: var(--ink-soft); }
 </style>

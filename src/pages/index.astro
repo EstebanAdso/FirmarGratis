@@ -203,6 +203,7 @@ const jsonLd = [
 
   <section class="final grid-paper margin-line">
     <div class="wrap final-inner">
+      <svg class="final-sig" viewBox="0 0 220 70" aria-hidden="true"><path d="M8 52c18-5 24-40 40-40 12 0 2 34 14 34 9 0 10-15 19-15 7 0 7 10 15 10 10 0 14-22 26-22 8 0 5 17 14 17 7 0 10-7 17-9 7-2 12 2 21 0" /><path d="M30 62c40-4 100-6 160-3" stroke-width="2" /></svg>
       <h2>¿Tienes un documento esperando tu firma?</h2>
       <a class="btn btn--big" href="/firmar"><Icon name="sign" /> Firmarlo ahora, gratis</a>
     </div>
@@ -211,14 +212,15 @@ const jsonLd = [
 
 <style>
   /* Héroe */
-  .hero { padding: clamp(32px, 6vw, 72px) 0 clamp(72px, 9vw, 120px); overflow: hidden; }
-  .hero-grid { display: grid; gap: 48px 64px; align-items: center; padding-left: clamp(24px, 6vw, 72px); }
+  .hero { padding: clamp(32px, 6vw, 72px) 0 clamp(56px, 7vw, 96px); overflow: hidden; }
+  .hero-grid { display: grid; gap: 48px 64px; align-items: center; padding-left: var(--inset); }
   .hero-note { font-size: 1.55rem; margin: 0 0 6px; transform: rotate(-1.5deg); transform-origin: left; }
   .hero h1 { margin-bottom: 20px; max-width: 13ch; }
   .hero-lead { font-size: clamp(1.08rem, 1.6vw, 1.25rem); max-width: 46ch; color: var(--ink-soft); margin-bottom: 28px; }
   .hero-lead strong { color: var(--ink); font-weight: 700; }
   .hero-drop { max-width: 560px; }
   .hero-trust { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-weight: 650; font-size: .95rem; }
+  @media (max-width: 639px) { .hero-trust { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .hero-trust li:last-child { grid-column: 1 / -1; } }
   .hero-trust li { display: inline-flex; gap: 6px; align-items: center; }
   .hero-trust svg { color: var(--pen); }
   .hero-visual { padding-bottom: 56px; }
@@ -231,12 +233,13 @@ const jsonLd = [
   .steps-list li { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: start; padding: 24px 0; border-top: 2px solid var(--ink); }
   .step-n { font: 800 3.4rem/0.9 var(--f-display); color: var(--pen); width: 1.2ch; letter-spacing: -0.04em; }
   .steps-list p { color: var(--ink-soft); margin: 0; max-width: 42ch; }
-  .step-art { grid-column: 2; width: 120px; height: 90px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; margin-top: 8px; }
+  .step-art { display: none; width: 120px; height: 90px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
   .step-art .ac { stroke: var(--pen); stroke-width: 3; }
-  @media (min-width: 900px) {
-    .steps-list { grid-template-columns: repeat(3, 1fr); gap: 32px; }
-    .steps-list li { grid-template-columns: 1fr; }
-    .step-art { grid-column: 1; order: -1; margin: 0 0 4px; }
+  @media (min-width: 768px) {
+    .steps-list { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .steps-list li { grid-template-columns: 1fr; grid-template-rows: 90px auto auto; align-content: start; }
+    .step-art { display: block; grid-row: 1; }
+    .step-n { grid-row: 2; }
   }
 
   /* Privacidad: forro cobalto */
@@ -263,7 +266,7 @@ const jsonLd = [
 
   /* Qué puedes hacer */
   .can { padding: 104px 0; }
-  .can-inner { padding-left: clamp(24px, 6vw, 72px); }
+  .can-inner { padding-left: var(--inset); }
   .can h2 { max-width: 20ch; }
   .can-cols { display: grid; gap: 0 48px; margin-top: 32px; }
   @media (min-width: 900px) { .can-cols { grid-template-columns: 1fr 1fr; } }
@@ -279,8 +282,7 @@ const jsonLd = [
   /* Herramientas */
   .tools { padding: 96px 0; }
   .tool-rows { display: grid; gap: 0 32px; margin-top: 28px; border-top: 2px solid var(--ink); }
-  @media (min-width: 720px) { .tool-rows { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 1100px) { .tool-rows { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (min-width: 768px) { .tool-rows { grid-template-columns: repeat(3, 1fr); gap: 0 24px; } }
   .tool-row { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: background-color .2s; }
   .tool-row:hover { background: var(--pen-wash); color: var(--ink); }
   .tool-row strong { display: block; font-weight: 750; }
@@ -295,9 +297,11 @@ const jsonLd = [
   .legal-card { border-radius: var(--r-lg); padding: clamp(28px, 5vw, 56px); box-shadow: inset 0 0 0 2px var(--ink); }
   .legal-card p { max-width: 70ch; font-size: 1.08rem; }
   .legal-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  @media (max-width: 639px) { .legal-links { display: grid; grid-template-columns: 1fr 1fr; } .legal-links .chip { justify-content: center; min-height: 44px; text-align: center; } }
 
-  .final { padding: 96px 0 112px; text-align: left; }
-  .final-inner { padding-left: clamp(24px, 6vw, 72px); }
-  .final h2 { font-size: clamp(2rem, 5vw, 3.8rem); max-width: 16ch; line-height: 1; letter-spacing: -0.03em; }
+  .final { padding: 88px 0 104px; text-align: center; }
+  .final-inner { display: grid; justify-items: center; }
+  .final h2 { font-size: clamp(2rem, 5vw, 3.6rem); max-width: 18ch; line-height: 1.02; letter-spacing: -0.03em; }
+  .final-sig { width: 200px; height: 64px; fill: none; stroke: var(--pen); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 8px; }
   .btn--big { min-height: 64px; padding: 16px 32px; font-size: 1.15rem; margin-top: 12px; }
 </style>

@@ -1,20 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import { TOOLS } from '../data/site';
 ---
 <Base title="Página no encontrada" noindex>
   <section class="grid-paper margin-line nf">
     <div class="wrap nf-in">
-      <p class="hand big">uy… esta hoja está en blanco</p>
+      <svg class="nf-art" viewBox="0 0 260 90" aria-hidden="true">
+        <path class="nf-line" d="M10 72h240" />
+        <path class="nf-sig" d="M16 60c16-4 22-38 38-38 11 0 1 32 13 32 8 0 9-14 17-14 6 0 6 9 13 9" />
+        <path class="nf-dash" d="M112 58h120" />
+        <text x="150" y="40" class="nf-q">?</text>
+      </svg>
+      <p class="hand nf-note">uy… esta hoja quedó sin firmar</p>
       <h1>No encontramos esta página</h1>
-      <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
-      <a class="btn" href="/firmar"><Icon name="sign" /> Ir a firmar</a>
-      <a class="btn btn--ghost" href="/">Volver al inicio</a>
+      <p class="nf-lead">Puede que el enlace esté mal escrito o que la página ya no exista. Prueba con alguna de estas:</p>
+      <div class="actions">
+        <a class="btn" href="/firmar"><Icon name="sign" /> Firmar un documento</a>
+        <a class="btn btn--ghost" href="/">Volver al inicio</a>
+      </div>
+      <div class="chips">{TOOLS.slice(0, 6).map((t) => <a class="chip" href={t.href}><Icon name={t.icon} size={18} /> {t.name}</a>)}</div>
     </div>
   </section>
 </Base>
 <style>
-  .nf { padding: 80px 0 120px; min-height: 60vh; }
-  .nf-in { padding-left: clamp(24px, 6vw, 72px); display: grid; gap: 12px; justify-items: start; }
-  .big { font-size: 2rem; margin: 0; }
+  .nf { padding: 56px 0 96px; min-height: 70vh; display: grid; align-content: center; }
+  .nf-in { padding-left: var(--inset); padding-right: var(--margin-x); display: grid; justify-items: start; }
+  .nf-art { width: min(260px, 70vw); height: auto; margin-bottom: 4px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .nf-line { stroke: var(--ink-soft); stroke-width: 1.5; }
+  .nf-sig { stroke: var(--pen); stroke-width: 3.2; }
+  .nf-dash { stroke: var(--margin-red); stroke-width: 2.5; stroke-dasharray: 2 9; }
+  .nf-q { fill: var(--margin-red); stroke: none; font: 700 36px var(--f-hand); }
+  .nf-note { font-size: 1.6rem; margin: 0 0 4px; }
+  .nf h1 { font-size: clamp(2.2rem, 5.5vw, 4rem); max-width: 14ch; margin-bottom: 0.3em; }
+  .nf-lead { color: var(--ink-soft); max-width: 48ch; font-size: 1.1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>
