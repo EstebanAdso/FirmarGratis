@@ -11,6 +11,7 @@ import Icon from '../components/Icon.astro';
 import SignedSheet from '../components/SignedSheet.astro';
 import Faq from '../components/Faq.astro';
 import InstallApp from '../components/InstallApp.astro';
+import VideoDemo from '../components/VideoDemo.astro';
 import DropZone from '../app/DropZone';
 import { HOME_FAQ } from '../data/faq';
 import { TOOLS, SITE } from '../data/site';
@@ -29,6 +30,17 @@ const jsonLd = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description: SITE.description,
     featureList: ['Firmar PDF', 'Firmar Word', 'Firmar imágenes', 'Crear firma', 'Unir PDF', 'Imagen a PDF', 'Escanear documentos', 'Funciona sin conexión'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: 'Cómo firmar un documento gratis con FirmarGratis',
+    description: 'En 30 segundos: abre tu PDF o Word, la app detecta los campos de texto y de firma, escribe tus datos, firma con el dedo y descarga. Gratis, sin registro y sin marca de agua.',
+    thumbnailUrl: [`${SITE.url}/video/firmargratis-horizontal.jpg`, `${SITE.url}/video/firmargratis-vertical.jpg`],
+    contentUrl: `${SITE.url}/video/firmargratis-horizontal.mp4`,
+    uploadDate: '2026-12-08',
+    duration: 'PT30S',
+    inLanguage: 'es',
   },
   {
     '@context': 'https://schema.org',
@@ -76,6 +88,9 @@ const jsonLd = [
       </div>
     </div>
   </section>
+
+  <!-- ============ VIDEO DE 30 SEGUNDOS ============ -->
+  <VideoDemo />
 
   <!-- ============ CÓMO FUNCIONA ============ -->
   <section class="steps" aria-labelledby="steps-title">

@@ -50,6 +50,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (req.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  // Videos: el navegador los pide por partes (Range); se dejan pasar directo, sin caché.
+  if (url.pathname.startsWith('/video/')) return;
 
   // Páginas: red primero (para recibir actualizaciones), caché si no hay conexión.
   if (req.mode === 'navigate') {

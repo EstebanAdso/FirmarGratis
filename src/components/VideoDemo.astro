@@ -1,0 +1,100 @@
+﻿---
+/**
+ * Video de 30 s: vertical en celular, horizontal en computador.
+ * No descarga nada hasta que la persona toca «play»: solo la portada (~60 KB).
+ */
+const V = '/video/firmargratis';
+// misma condición en CSS (<picture>) y en JS (al elegir el video)
+const VERTICAL = '(max-width: 767px) and (orientation: portrait)';
+---
+<section class="demo" aria-labelledby="demo-title">
+  <div class="wrap">
+    <p class="demo-note hand">¿sin tiempo para leer?</p>
+    <h2 id="demo-title">Míralo en <span class="hl">30 segundos</span></h2>
+    <div class="demo-frame" data-demo data-src-v={`${V}-vertical.mp4`} data-src-h={`${V}-horizontal.mp4`} data-media={VERTICAL}>
+      <button type="button" class="demo-play" aria-label="Reproducir video de 30 segundos: cómo firmar un documento gratis con FirmarGratis">
+        <picture>
+          <source media={VERTICAL} srcset={`${V}-vertical.jpg`} width="720" height="1280" />
+          <img src={`${V}-horizontal.jpg`} width="1280" height="720" alt="" loading="lazy" decoding="async" />
+        </picture>
+        <span class="demo-btn" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+        </span>
+        <span class="demo-len" aria-hidden="true">0:30 · con sonido</span>
+      </button>
+    </div>
+    <details class="demo-text">
+      <summary>Leer lo que dice el video</summary>
+      <p>
+        ¿Te enviaron un documento para firmar y tu equipo no tiene cómo rellenarlo ni cómo firmarlo? Usa FirmarGratis. Abre tu PDF o tu Word y
+        detecta automáticamente los campos de texto y de firma. Escribe tus datos, firma con el dedo y descárgalo listo. Totalmente gratis: sin
+        registro y sin marca de agua. Y además tienes más herramientas: escanear, Word a PDF, unir PDF y mucho más. FirmarGratis punto com.
+      </p>
+    </details>
+  </div>
+</section>
+
+<script>
+  // Al tocar la portada se crea el video (el archivo solo se pide en ese momento).
+  for (const box of document.querySelectorAll<HTMLElement>('[data-demo]')) {
+    const btn = box.querySelector<HTMLButtonElement>('.demo-play');
+    btn?.addEventListener('click', () => {
+      const vertical = matchMedia(box.dataset.media!).matches;
+      const img = box.querySelector('img');
+      const v = document.createElement('video');
+      v.src = (vertical ? box.dataset.srcV : box.dataset.srcH)!;
+      v.poster = (img?.currentSrc || img?.src) ?? '';
+      v.controls = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      v.setAttribute('aria-label', 'Video: cómo firmar un documento gratis con FirmarGratis');
+      box.classList.add('is-playing', vertical ? 'is-v' : 'is-h');
+      btn.replaceWith(v);
+      v.play().catch(() => {});
+      v.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .demo { padding: clamp(44px, 7vw, 88px) 0 clamp(36px, 6vw, 72px); text-align: center; }
+  .demo-note { margin: 0; color: var(--margin-red); font-size: 1.5rem; transform: rotate(-2deg); }
+  .demo h2 { margin: 2px 0 clamp(20px, 3vw, 32px); }
+
+  .demo-frame {
+    position: relative; margin-inline: auto; overflow: hidden;
+    width: min(100%, 960px); aspect-ratio: 16 / 9;
+    border-radius: var(--r-lg); background: #0b1230;
+    box-shadow: var(--shadow-paper), 0 0 0 1px var(--line);
+  }
+  .demo-play { all: unset; position: absolute; inset: 0; cursor: pointer; display: block; }
+  .demo-play:focus-visible { outline: 3px solid var(--pen); outline-offset: 4px; border-radius: var(--r-lg); }
+  .demo-play img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease-out), filter 0.3s; }
+  .demo-play:hover img { transform: scale(1.015); filter: brightness(0.97); }
+  .demo-btn {
+    position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px;
+    display: grid; place-items: center; border-radius: 50%; color: #fff; padding-left: 4px; box-sizing: border-box;
+    background: #1d3fc4; box-shadow: 0 0 0 10px rgb(29 63 196 / 0.22), 0 18px 40px -10px rgb(20 33 61 / 0.6);
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+  }
+  .demo-play:hover .demo-btn, .demo-play:focus-visible .demo-btn { transform: scale(1.07); box-shadow: 0 0 0 14px rgb(29 63 196 / 0.25), 0 18px 40px -10px rgb(20 33 61 / 0.6); }
+  .demo-len {
+    position: absolute; right: 14px; bottom: 14px; padding: 5px 12px; border-radius: 999px;
+    background: rgb(20 33 61 / 0.78); color: #fff; font: 650 0.85rem var(--f-body);
+  }
+  /* el <video> lo crea el script: no lleva el atributo de estilos con alcance */
+  .demo-frame :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; background: #0b1230; }
+
+  /* celular vertical: video 9:16, sin pasar de la altura de la pantalla */
+  @media (max-width: 767px) and (orientation: portrait) {
+    .demo-frame { aspect-ratio: 9 / 16; width: min(100%, calc((100svh - 160px) * 9 / 16), 420px); }
+  }
+  .demo-frame.is-h { aspect-ratio: 16 / 9; width: min(100%, 960px); }
+  .demo-frame.is-v { aspect-ratio: 9 / 16; }
+
+  .demo-text { max-width: 640px; margin: 18px auto 0; text-align: left; color: var(--ink-soft); }
+  .demo-text summary { cursor: pointer; text-align: center; font-weight: 650; color: var(--pen); min-height: 44px; display: grid; place-items: center; }
+  .demo-text p { margin: 6px 0 0; line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) { .demo-play img, .demo-btn { transition: none; } }
+</style>
