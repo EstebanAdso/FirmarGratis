@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { detectKind, FileError, prettyBytes, baseName, MAX_PAGES } from './lib/files';
 import { docxToPdf, imagesToPdf, type FitMode } from './lib/convert';
 import { openPdf, pageSizes, renderPage, type PageSize } from './lib/pdfview';
-import { downloadBytes, shareBytes, canShareFiles, stashFile } from './lib/io';
+import { downloadBytes, shareBytes, canShareFiles, stashFile, saveBlob, isAppleMobile } from './lib/io';
 
 export type ToolMode = 'merge' | 'images' | 'scan' | 'word' | 'organize';
 
@@ -30,8 +30,8 @@ function Result({ bytes, name, onReset }: { bytes: Uint8Array; name: string; onR
       <p>
         <Icon name="check" /> Listo: {name} ({prettyBytes(bytes.length)})
       </p>
-      <button type="button" class="btn btn-block" onClick={() => downloadBytes(bytes, name)}>
-        <Icon name="download" /> Descargar PDF
+      <button type="button" class="btn btn-block" onClick={() => saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), name)}>
+        <Icon name={isAppleMobile() ? 'share' : 'download'} /> {isAppleMobile() ? 'Guardar o enviar PDF' : 'Descargar PDF'}
       </button>
       <button type="button" class="btn btn-block btn--hl" onClick={signIt}>
         <Icon name="sign" /> Firmar este PDF ahora

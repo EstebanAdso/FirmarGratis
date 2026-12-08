@@ -5,7 +5,7 @@ import '@fontsource/homemade-apple/400.css';
 import '@fontsource/satisfy/400.css';
 import { Icon } from './Icon';
 import { SignaturePad, type PadHandle } from './SignaturePad';
-import { InkControls } from './InkControls';
+import { InkControls, type PadTool } from './InkControls';
 import { DEFAULT_INK, loadInk, saveInk, type InkPrefs } from './lib/brushes';
 import { SIGN_FONTS, cleanSignaturePhoto, typedSignature, loadSaved, saveSig, deleteSig, type SavedSig } from './lib/signature';
 
@@ -32,6 +32,8 @@ export function SignatureSheet({ open, kind, onClose, onDone }: Props) {
     saveInk(v);
   };
   const [padEmpty, setPadEmpty] = useState(true);
+  const [padUndo, setPadUndo] = useState(false);
+  const [tool, setTool] = useState<PadTool>('pen');
   const [typed, setTyped] = useState('');
   const [font, setFont] = useState(0);
   const [upload, setUpload] = useState<SigResult | null>(null);
@@ -49,6 +51,7 @@ export function SignatureSheet({ open, kind, onClose, onDone }: Props) {
       setSaved(s);
       setTab(s.length ? 'saved' : 'draw');
       setInkState(loadInk());
+      setTool('pen');
       setErr('');
       d.showModal();
     } else if (!open && d.open) d.close();
@@ -119,13 +122,13 @@ export function SignatureSheet({ open, kind, onClose, onDone }: Props) {
         </div>
 
         <div class="sheet-body">
-          {tab !== 'saved' && <InkControls value={ink} onChange={setInk} showBrushes={tab === 'draw'} />}
+          {tab !== 'saved' && <InkControls value={ink} onChange={setInk} showBrushes={tab === 'draw'} tool={tool} onTool={setTool} />}
 
           {tab === 'draw' && (
             <div class="draw-area">
-              <SignaturePad ref={pad} color={color} brush={ink.brush} thickness={ink.thickness} onChange={setPadEmpty} guide={kind === 'initials' ? 'Tus iniciales aquí' : 'Firma aquí con tu dedo o mouse'} />
+              <SignaturePad ref={pad} color={color} brush={ink.brush} thickness={ink.thickness} tool={tool} onChange={(e, u) => (setPadEmpty(e), setPadUndo(u))} guide={kind === 'initials' ? 'Tus iniciales aquí' : 'Firma aquí con tu dedo o mouse'} />
               <div class="row-end">
-                <button type="button" class="btn btn--ghost btn--sm" onClick={() => pad.current?.undo()} disabled={padEmpty}>
+                <button type="button" class="btn btn--ghost btn--sm" onClick={() => pad.current?.undo()} disabled={!padUndo}>
                   <Icon name="undo" /> Deshacer trazo
                 </button>
                 <button type="button" class="btn btn--ghost btn--sm" onClick={() => pad.current?.clear()} disabled={padEmpty}>

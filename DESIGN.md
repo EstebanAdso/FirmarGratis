@@ -92,6 +92,7 @@ Rechaza: crema + serif editorial, azul SaaS genérico con tarjetas iguales, neó
 - **margin-red**: una sola línea vertical de margen (2 px) en superficies tipo hoja. Nunca como texto ni como borde de tarjeta.
 - **pen-blue**: acción primaria, firma por defecto, foco, selección. Es la tinta.
 - **highlighter**: marca palabras clave con un trazo inclinado detrás del texto (no fondo plano rectangular). Máximo una marca por bloque.
+  - En modo oscuro: **amarillo sólido detrás de la palabra completa, con letra oscura** (#14213d). Preferencia explícita del dueño; no cambiar a versiones translúcidas.
 - **cover-cobalt / cover-mint**: forros; secciones completas a sangre. Texto encima blanco.
 - **ink / ink-soft**: texto. Nunca gris neutro sobre colores; sobre forros usar blanco con opacidad ≥ 0.86.
 - Modo oscuro (`night`): "pizarra de noche", cuadrícula `night-grid`, tinta azul aclarada.

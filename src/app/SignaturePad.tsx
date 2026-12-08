@@ -17,8 +17,11 @@ interface Props {
   color: string;
   brush?: BrushId;
   thickness?: ThicknessId;
+  /** 'eraser': borra trazos completos al pasar sobre ellos */
+  tool?: 'pen' | 'eraser';
   label?: string;
-  onChange?: (empty: boolean) => void;
+  /** empty: no hay trazos · canUndo: hay algo que deshacer (incluido lo borrado) */
+  onChange?: (empty: boolean, canUndo: boolean) => void;
   guide?: string;
 }
 
@@ -27,7 +30,7 @@ interface Props {
  * Cambiar de pincel, grosor o color re-dibuja toda la firma, para probar estilos sobre lo ya firmado.
  * Botón «Ampliar»: firma a pantalla completa; al exportar se recorta solo el área firmada.
  */
-export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({ color, brush = 'boligrafo', thickness = 'medio', label = 'Área para dibujar tu firma', onChange, guide = 'Firma aquí' }, ref) {
+export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({ color, brush = 'boligrafo', thickness = 'medio', tool = 'pen', label = 'Área para dibujar tu firma', onChange, guide = 'Firma aquí' }, ref) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Stroke[]>([]);
@@ -40,13 +43,22 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
   const [portrait, setPortrait] = useState(false);
   const colorRef = useRef(color);
   colorRef.current = color;
-  const styleRef = useRef({ brush, thickness });
-  styleRef.current = { brush, thickness };
+  const styleRef = useRef({ brush, thickness, tool });
+  styleRef.current = { brush, thickness, tool };
+  // Historial para «Deshacer»: trazos agregados y trazos borrados
+  type Action = { type: 'add'; stroke: Stroke } | { type: 'erase'; removed: { stroke: Stroke; index: number }[] };
+  const history = useRef<Action[]>([]);
+  const erasing = useRef<{ removed: { stroke: Stroke; index: number }[] } | null>(null);
+  const eraserAt = useRef<{ x: number; y: number } | null>(null);
+  const eraserR = () => Math.max(12, penSize() * 2.2);
   const penSize = () => unit.current * thicknessMul(styleRef.current.thickness);
 
+  const [canUndo, setCanUndo] = useState(false);
   const setEmptyState = (v: boolean) => {
     setEmpty(v);
-    onChange?.(v);
+    const u = history.current.length > 0;
+    setCanUndo(u);
+    onChange?.(v, u);
   };
 
   const redraw = () => {
@@ -58,6 +70,20 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     const b = brushById(styleRef.current.brush);
     const sz = penSize();
     for (const s of strokes.current) ctx.fill(strokePath(s, b, sz));
+    // Indicador del borrador
+    const e = eraserAt.current;
+    if (e && styleRef.current.tool === 'eraser') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, eraserR(), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgb(198 47 53 / 0.08)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgb(198 47 53 / 0.7)';
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+    }
   };
 
   // Ajustar el canvas al contenedor; al cambiar de tamaño (p. ej. pantalla completa ↔ normal)
@@ -91,7 +117,10 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => redraw(), [color, brush, thickness]);
+  useEffect(() => {
+    eraserAt.current = null;
+    redraw();
+  }, [color, brush, thickness, tool]);
 
   // Pantalla completa: API nativa cuando existe (oculta la barra del navegador en celular),
   // con respaldo CSS. Intentamos girar a horizontal en celulares que lo permiten.
@@ -146,17 +175,60 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     return [p.x, p.y, e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5];
   };
 
+  // Borra los trazos que pasan cerca del punto (distancia al segmento ≤ radio)
+  const eraseAt = (x: number, y: number) => {
+    const r = eraserR();
+    const hit = (st: Stroke) => {
+      const p = st.pts;
+      if (p.length === 1) return Math.hypot(p[0]![0] - x, p[0]![1] - y) <= r;
+      for (let i = 1; i < p.length; i++) {
+        const [ax, ay] = p[i - 1]!;
+        const [bx, by] = p[i]!;
+        const dx = bx - ax, dy = by - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        if (Math.hypot(ax + t * dx - x, ay + t * dy - y) <= r) return true;
+      }
+      return false;
+    };
+    for (let i = strokes.current.length - 1; i >= 0; i--) {
+      const st = strokes.current[i]!;
+      if (hit(st)) {
+        erasing.current?.removed.push({ stroke: st, index: i });
+        strokes.current.splice(i, 1);
+      }
+    }
+  };
+
   const down = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
     canvasRef.current!.setPointerCapture(e.pointerId);
+    if (styleRef.current.tool === 'eraser') {
+      erasing.current = { removed: [] };
+      const p = pos(e);
+      eraserAt.current = p;
+      eraseAt(p.x, p.y);
+      redraw();
+      return;
+    }
     current.current = { pts: [point(e)], pen: e.pointerType === 'pen' };
     strokes.current.push(current.current);
+    history.current.push({ type: 'add', stroke: current.current });
     redraw();
-    if (empty) setEmptyState(false);
+    setEmptyState(false);
   };
 
   const move = (e: PointerEvent) => {
+    if (styleRef.current.tool === 'eraser') {
+      const evs = typeof e.getCoalescedEvents === 'function' && erasing.current ? e.getCoalescedEvents() : [e];
+      for (const ev of evs.length ? evs : [e]) {
+        const p = pos(ev);
+        eraserAt.current = p;
+        if (erasing.current) eraseAt(p.x, p.y);
+      }
+      redraw();
+      return;
+    }
     if (!current.current) return;
     e.preventDefault();
     const evs = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
@@ -172,15 +244,29 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
 
   const up = () => {
     current.current = null;
+    if (erasing.current) {
+      if (erasing.current.removed.length) history.current.push({ type: 'erase', removed: erasing.current.removed });
+      erasing.current = null;
+      setEmptyState(strokes.current.length === 0);
+    }
+  };
+  const leave = () => {
+    up();
+    eraserAt.current = null;
+    redraw();
   };
 
   const clear = () => {
     strokes.current = [];
+    history.current = [];
     redraw();
     setEmptyState(true);
   };
   const undo = () => {
-    strokes.current.pop();
+    const last = history.current.pop();
+    if (!last) return;
+    if (last.type === 'add') strokes.current = strokes.current.filter((st) => st !== last.stroke);
+    else for (const { stroke, index } of [...last.removed].reverse()) strokes.current.splice(Math.min(index, strokes.current.length), 0, stroke);
     redraw();
     setEmptyState(strokes.current.length === 0);
   };
@@ -211,7 +297,7 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
   }));
 
   return (
-    <div ref={boxRef} class={`pad ${full ? 'pad--full' : ''}`}>
+    <div ref={boxRef} class={`pad ${full ? 'pad--full' : ''} ${tool === 'eraser' ? 'pad--erase' : ''}`}>
       <canvas
         ref={canvasRef}
         class="pad-canvas"
@@ -221,7 +307,7 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
         onPointerMove={move as never}
         onPointerUp={up}
         onPointerCancel={up}
-        onPointerLeave={up}
+        onPointerLeave={leave}
       />
       <div class="pad-line" aria-hidden="true">
         <span>✕</span>
@@ -237,7 +323,7 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
         </button>
       ) : (
         <div class="pad-full-bar" role="toolbar" aria-label="Firma en pantalla completa">
-          <button type="button" class="btn btn--ghost btn--sm" onClick={undo} disabled={empty}>
+          <button type="button" class="btn btn--ghost btn--sm" onClick={undo} disabled={!canUndo}>
             <Icon name="undo" /> Deshacer
           </button>
           <button type="button" class="btn btn--ghost btn--sm" onClick={clear} disabled={empty}>

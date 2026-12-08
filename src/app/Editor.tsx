@@ -8,7 +8,7 @@ import { openPdf, pageSizes, renderPage, type PageSize } from './lib/pdfview';
 import { FileError, baseName } from './lib/files';
 import { clampItem, uid, type Item } from './lib/placement';
 import { markPng } from './lib/signature';
-import { downloadBytes, shareBytes, canShareFiles, takeStashedFile } from './lib/io';
+import { downloadBytes, shareBytes, canShareFiles, takeStashedFile, isAppleMobile, saveBlob } from './lib/io';
 
 type Phase = 'empty' | 'loading' | 'ready';
 type Pending = Omit<Item, 'id' | 'page' | 'x' | 'y' | 'w' | 'h'> & { ratio: number; widthFrac: number };
@@ -870,6 +870,7 @@ function FinishSheet({ open, onClose, bytes, items, name, onNew }: { open: boole
   const [out, setOut] = useState<Uint8Array | null>(null);
   const [err, setErr] = useState('');
   const shareable = useMemo(() => canShareFiles(), []);
+  const apple = useMemo(() => isAppleMobile(), []);
   useEffect(() => {
     if (open) {
       setOut(null);
@@ -885,7 +886,8 @@ function FinishSheet({ open, onClose, bytes, items, name, onNew }: { open: boole
       const { applyItems } = await import('./lib/exportPdf');
       const res = await applyItems(bytes, items, { fileName: `${name}.pdf`, certificate: cert ? { signerName: signer.trim().slice(0, 120) } : null });
       setOut(res);
-      downloadBytes(res, finalName);
+      // En iPhone el menú de compartir necesita un toque directo: se ofrece en la pantalla siguiente
+      if (!isAppleMobile()) downloadBytes(res, finalName);
     } catch (e) {
       console.error(e);
       setErr('No pudimos crear el PDF. Si el documento está protegido, quítale la protección e intenta de nuevo.');
@@ -932,17 +934,33 @@ function FinishSheet({ open, onClose, bytes, items, name, onNew }: { open: boole
           <svg class="done-sig" viewBox="0 0 220 80" aria-hidden="true">
             <path d="M10 60c20-6 26-46 44-46 14 0 2 40 16 40 10 0 12-18 22-18 8 0 8 12 18 12 12 0 16-26 30-26 9 0 6 20 16 20 8 0 12-8 20-10 8-2 14 2 24 0" />
           </svg>
-          <p>
-            Se descargó <strong>{finalName}</strong>. Revisa tu carpeta de descargas.
-          </p>
-          {shareable && (
-            <button type="button" class="btn btn-block btn--hl" onClick={() => shareBytes(out, finalName)}>
-              <Icon name="share" /> Enviar por WhatsApp, correo…
-            </button>
+          {apple ? (
+            <>
+              <p>
+                <strong>{finalName}</strong> está listo. Guárdalo en Archivos o envíalo por WhatsApp o correo.
+              </p>
+              <button type="button" class="btn btn-block" onClick={() => saveBlob(new Blob([out as BlobPart], { type: 'application/pdf' }), finalName)}>
+                <Icon name="share" /> Guardar o enviar PDF
+              </button>
+              <button type="button" class="btn btn-block btn--ghost" onClick={() => downloadBytes(out, finalName)}>
+                <Icon name="download" /> Abrir en Safari
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                Se descargó <strong>{finalName}</strong>. Revisa tu carpeta de descargas.
+              </p>
+              {shareable && (
+                <button type="button" class="btn btn-block btn--hl" onClick={() => shareBytes(out, finalName)}>
+                  <Icon name="share" /> Enviar por WhatsApp, correo…
+                </button>
+              )}
+              <button type="button" class="btn btn-block btn--ghost" onClick={() => downloadBytes(out, finalName)}>
+                <Icon name="download" /> Descargar otra vez
+              </button>
+            </>
           )}
-          <button type="button" class="btn btn-block btn--ghost" onClick={() => downloadBytes(out, finalName)}>
-            <Icon name="download" /> Descargar otra vez
-          </button>
           <button type="button" class="btn btn-block btn--ghost" onClick={() => (onClose(), onNew())}>
             <Icon name="file" /> Firmar otro documento
           </button>

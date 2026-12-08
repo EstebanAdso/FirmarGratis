@@ -4,7 +4,7 @@
 // Así ambos despliegues tienen exactamente las mismas protecciones.
 
 /** Directivas CSP en el formato de @fastify/helmet. */
-export function cspDirectives(hashes, { reportUri = null } = {}) {
+export function cspDirectives(hashes, { reportUri = null, upgrade = true } = {}) {
   const d = {
     defaultSrc: ["'self'"],
     // Sin 'unsafe-inline' ni 'unsafe-eval': solo archivos propios + hashes exactos de los scripts en línea.
@@ -24,8 +24,8 @@ export function cspDirectives(hashes, { reportUri = null } = {}) {
     formAction: ["'self'"],
     frameSrc: ["'none'"],
     frameAncestors: ["'none'"],
-    upgradeInsecureRequests: [],
   };
+  if (upgrade) d.upgradeInsecureRequests = [];
   if (reportUri) d.reportUri = [reportUri];
   return d;
 }

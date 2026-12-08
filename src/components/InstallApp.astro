@@ -6,8 +6,8 @@ import Icon from './Icon.astro';
     <div>
       <h2 id="install-title">Tenla en tu celular como una app</h2>
       <p class="lead">Pesa casi nada, abre al instante y funciona sin internet. Sin tienda de aplicaciones y sin permisos raros.</p>
-      <button class="btn btn--hl" type="button" data-install hidden><Icon name="download" /> Instalar FirmarGratis</button>
-      <p class="installed" data-installed hidden><Icon name="check" /> Ya la tienes instalada.</p>
+      <button class="btn btn--hl" type="button" data-install-app data-installed-hide><Icon name="install" /> Instalar FirmarGratis</button>
+      <p class="installed" data-installed-show><Icon name="check" /> Ya la tienes instalada.</p>
     </div>
     <ol class="how">
       <li><strong>Android (Chrome):</strong> toca el menú <span aria-label="tres puntos">⋮</span> y elige <em>«Instalar aplicación»</em> o <em>«Agregar a la pantalla principal»</em>.</li>
@@ -29,22 +29,3 @@ import Icon from './Icon.astro';
   .installed { display: flex; gap: 8px; align-items: center; font-weight: 700; }
   @media (min-width: 900px) { .install-grid { grid-template-columns: 1fr 1fr; } }
 </style>
-<script>
-  let deferred: any = null;
-  const btn = document.querySelector<HTMLButtonElement>('[data-install]');
-  const done = document.querySelector<HTMLElement>('[data-installed]');
-  if (matchMedia('(display-mode: standalone)').matches && done) done.hidden = false;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferred = e;
-    if (btn) btn.hidden = false;
-  });
-  btn?.addEventListener('click', async () => {
-    if (!deferred) return;
-    deferred.prompt();
-    await deferred.userChoice;
-    deferred = null;
-    btn.hidden = true;
-  });
-  window.addEventListener('appinstalled', () => { if (btn) btn.hidden = true; if (done) done.hidden = false; });
-</script>

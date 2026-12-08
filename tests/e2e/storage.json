@@ -1,0 +1,9 @@
+{
+  "cookies": [],
+  "origins": [
+    { "origin": "http://localhost:4401", "localStorage": [{ "name": "fg.install.dismissed", "value": "9999999999999" }] },
+    { "origin": "http://127.0.0.1:8787", "localStorage": [{ "name": "fg.install.dismissed", "value": "9999999999999" }] },
+    { "origin": "http://127.0.0.1:8788", "localStorage": [{ "name": "fg.install.dismissed", "value": "9999999999999" }] },
+    { "origin": "https://firmargratis.com", "localStorage": [{ "name": "fg.install.dismissed", "value": "9999999999999" }] }
+  ]
+}

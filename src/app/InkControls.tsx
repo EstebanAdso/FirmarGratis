@@ -1,59 +1,74 @@
-import { useMemo } from 'preact/hooks';
+import { Icon } from './Icon';
 import { INK_COLORS } from './lib/signature';
-import { BRUSHES, THICKNESS, brushPreviewPath, type InkPrefs } from './lib/brushes';
+import { BRUSHES, THICKNESS, type InkPrefs, type BrushId } from './lib/brushes';
+import type { IconName } from '../data/icons';
+
+export type PadTool = 'pen' | 'eraser';
 
 interface Props {
   value: InkPrefs;
   onChange: (v: InkPrefs) => void;
-  /** Mostrar pinceles y grosores (solo tiene sentido al dibujar) */
+  /** Mostrar puntas, borrador y grosor (solo al dibujar) */
   showBrushes?: boolean;
+  tool?: PadTool;
+  onTool?: (t: PadTool) => void;
 }
 
-/** Color de tinta, tipo de pincel y grosor. Compartido por el editor y «Crear mi firma». */
-export function InkControls({ value, onChange, showBrushes = true }: Props) {
-  const previews = useMemo(() => BRUSHES.map((b) => ({ id: b.id, d: brushPreviewPath(b, 3.4) })), []);
-  const set = (patch: Partial<InkPrefs>) => onChange({ ...value, ...patch });
+const TIP_ICON: Record<BrushId, IconName> = { boligrafo: 'tipBallpoint', pluma: 'tipFountain', marcador: 'tipMarker', pincel: 'tipBrush' };
+const DOT: Record<string, number> = { fino: 6, medio: 10, grueso: 15 };
+
+/** Bandeja de dibujo: puntas + borrador arriba; color y grosor en una fila compacta abajo. */
+export function InkControls({ value, onChange, showBrushes = true, tool = 'pen', onTool }: Props) {
+  const set = (patch: Partial<InkPrefs>) => {
+    onChange({ ...value, ...patch });
+    if (tool === 'eraser' && (patch.brush || patch.color)) onTool?.('pen');
+  };
   return (
-    <div class="ink-controls">
-      <p class="ink-label" aria-hidden="true">Color</p>
-      <div class="colors" role="radiogroup" aria-label="Color de tinta">
-        {INK_COLORS.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            role="radio"
-            aria-checked={value.color === c.value}
-            aria-label={c.label}
-            title={c.label}
-            class="swatch"
-            style={{ '--sw': c.value } as never}
-            onClick={() => set({ color: c.value })}
-          />
-        ))}
-      </div>
+    <div class="ink-tray">
       {showBrushes && (
-        <>
-          <p class="ink-label" aria-hidden="true">Trazo</p>
-          <div class="brushes" role="radiogroup" aria-label="Tipo de trazo">
-            {BRUSHES.map((b) => (
-              <button key={b.id} type="button" role="radio" aria-checked={value.brush === b.id} class="brush-opt" onClick={() => set({ brush: b.id })}>
-                <svg viewBox="0 0 80 32" aria-hidden="true">
-                  <path d={previews.find((p) => p.id === b.id)!.d} fill={value.color} />
-                </svg>
+        <div class="tray-tools" role="radiogroup" aria-label="Herramienta de dibujo">
+          {BRUSHES.map((b) => {
+            const on = tool === 'pen' && value.brush === b.id;
+            return (
+              <button key={b.id} type="button" role="radio" aria-checked={on} class="tray-tool" title={b.label} onClick={() => set({ brush: b.id })}>
+                <Icon name={TIP_ICON[b.id]} size={22} />
                 <span>{b.label}</span>
               </button>
-            ))}
-          </div>
-          <p class="ink-label" aria-hidden="true">Grosor</p>
-          <div class="seg seg--thick" role="radiogroup" aria-label="Grosor">
+            );
+          })}
+          <span class="tray-divider" aria-hidden="true" />
+          <button type="button" role="radio" aria-checked={tool === 'eraser'} class="tray-tool tray-tool--eraser" title="Borrador: pasa sobre un trazo para quitarlo" onClick={() => onTool?.(tool === 'eraser' ? 'pen' : 'eraser')}>
+            <Icon name="eraser" size={22} />
+            <span>Borrador</span>
+          </button>
+        </div>
+      )}
+      <div class="tray-row">
+        <div class="tray-colors" role="radiogroup" aria-label="Color de tinta">
+          {INK_COLORS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={value.color === c.value}
+              aria-label={`Tinta ${c.label.toLowerCase()}`}
+              title={c.label}
+              class="tray-color"
+              style={{ '--sw': c.value } as never}
+              onClick={() => set({ color: c.value })}
+            />
+          ))}
+        </div>
+        {showBrushes && (
+          <div class="tray-sizes" role="radiogroup" aria-label="Grosor del trazo">
             {THICKNESS.map((t) => (
-              <button key={t.id} type="button" role="radio" aria-checked={value.thickness === t.id} aria-pressed={value.thickness === t.id} onClick={() => set({ thickness: t.id })}>
-                <i style={{ height: `${Math.round(2 + t.mul * 3)}px` }} aria-hidden="true" /> {t.label}
+              <button key={t.id} type="button" role="radio" aria-checked={value.thickness === t.id} aria-label={`Grosor ${t.label.toLowerCase()}`} title={t.label} class="tray-size" onClick={() => set({ thickness: t.id })}>
+                <i style={{ width: `${DOT[t.id]}px`, height: `${DOT[t.id]}px`, background: value.color }} aria-hidden="true" />
               </button>
             ))}
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 }

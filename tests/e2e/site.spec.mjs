@@ -61,3 +61,28 @@ test('404 propia', async ({ page }) => {
   expect(r.status()).toBe(404);
   await expect(page.locator('h1')).toContainText('No encontramos');
 });
+
+test('celular: «Herramientas» (4.ª opción) abre el panel desde abajo con todas las herramientas', async ({ page }, info) => {
+  test.skip(!['celular', 'iphone'].includes(info.project.name), 'solo en celular');
+  await page.goto('/');
+  await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+  const items = page.locator('.bottom-nav a');
+  await expect(items).toHaveText(['Inicio', 'Firmar', 'Mi firma', 'Herramientas']);
+  await items.nth(3).click();
+  const sheet = page.locator('#tools-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(page).toHaveURL(/\/$/); // no navegó: abrió el panel
+  const links = sheet.locator('.ts-list a');
+  await expect(links).toHaveCount(9);
+  // ocupa todo el ancho y cada opción es fácil de tocar
+  const box = await sheet.locator('.ts-inner').boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(page.viewportSize().width - 1);
+  for (const a of await links.all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(56);
+  // se cierra con la X
+  await sheet.getByRole('button', { name: 'Cerrar herramientas' }).click();
+  await expect(sheet).toBeHidden();
+  // y al elegir una herramienta navega a ella
+  await items.nth(3).click();
+  await sheet.getByRole('link', { name: 'Unir PDF' }).click();
+  await expect(page).toHaveURL(/\/herramientas\/unir-pdf$/);
+});

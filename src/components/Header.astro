@@ -67,15 +67,83 @@ const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
 <nav class="bottom-nav" aria-label="Navegación rápida">
   <a href="/" aria-current={cur('/')}><span class="ico"><Icon name="home" /></span>Inicio</a>
   <a href="/firmar" class="primary" aria-current={cur('/firmar')}><span class="ico"><Icon name="sign" /></span>Firmar</a>
-  <a href="/herramientas" aria-current={path.startsWith('/herramientas') ? 'page' : undefined}><span class="ico"><Icon name="grid" /></span>Herramientas</a>
   <a href="/crear-firma" aria-current={cur('/crear-firma')}><span class="ico"><Icon name="pen" /></span>Mi firma</a>
+  <!-- Sin JavaScript lleva a /herramientas; con JavaScript abre el panel de abajo -->
+  <a href="/herramientas" data-tools-sheet aria-haspopup="dialog" aria-controls="tools-sheet" aria-current={path.startsWith('/herramientas') ? 'page' : undefined}><span class="ico"><Icon name="grid" /></span>Herramientas</a>
 </nav>
+
+<dialog class="tools-sheet" id="tools-sheet" aria-labelledby="tools-sheet-title">
+  <div class="ts-inner">
+    <div class="ts-head" data-ts-drag>
+      <span class="ts-grip" aria-hidden="true"></span>
+      <h2 id="tools-sheet-title">Herramientas</h2>
+      <button class="ts-close" type="button" data-close-tools aria-label="Cerrar herramientas"><Icon name="close" /></button>
+    </div>
+    <nav class="ts-body" aria-label="Todas las herramientas">
+      <ul class="ts-list">
+        {signTools.map((t) => (
+          <li><a href={t.href} aria-current={cur(t.href)}><span class="ts-ico"><Icon name={t.icon} /></span><span class="ts-name">{t.name}</span><Icon name="chevronRight" size={18} class="ts-go" /></a></li>
+        ))}
+      </ul>
+      <ul class="ts-list">
+        {pdfTools.map((t) => (
+          <li><a href={t.href} aria-current={cur(t.href)}><span class="ts-ico"><Icon name={t.icon} /></span><span class="ts-name">{t.name}</span><Icon name="chevronRight" size={18} class="ts-go" /></a></li>
+        ))}
+      </ul>
+      <a href="#instalar" class="ts-install" data-install-app data-installed-hide>
+        <span class="ts-ico"><Icon name="install" /></span>
+        <span class="ts-name">Instalar la app<small>Gratis · sin tienda · funciona sin internet</small></span>
+        <Icon name="chevronRight" size={18} class="ts-go" />
+      </a>
+    </nav>
+  </div>
+</dialog>
 
 <script>
   const sheet = document.getElementById('menu-sheet') as HTMLDialogElement | null;
   document.querySelector('[data-open-menu]')?.addEventListener('click', () => sheet?.showModal());
   document.querySelector('[data-close-menu]')?.addEventListener('click', () => sheet?.close());
   sheet?.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+  // ---- Panel de herramientas (celular): sube desde abajo, se cierra deslizando, tocando fuera o con la X ----
+  const ts = document.getElementById('tools-sheet') as HTMLDialogElement | null;
+  const tsTrigger = document.querySelector<HTMLAnchorElement>('[data-tools-sheet]');
+  const tsInner = ts?.querySelector<HTMLElement>('.ts-inner');
+  const closeTools = () => {
+    if (!ts?.open || ts.classList.contains('is-closing')) return;
+    ts.classList.add('is-closing');
+    const done = () => {
+      ts.classList.remove('is-closing');
+      if (tsInner) tsInner.style.transform = '';
+      ts.close();
+    };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reduced ? done() : setTimeout(done, 220);
+  };
+  tsTrigger?.addEventListener('click', (e) => {
+    if (!ts || typeof ts.showModal !== 'function') return; // sin soporte: navega a /herramientas
+    e.preventDefault();
+    ts.showModal();
+    tsTrigger.setAttribute('aria-expanded', 'true');
+  });
+  ts?.addEventListener('close', () => tsTrigger?.setAttribute('aria-expanded', 'false'));
+  ts?.addEventListener('cancel', (e) => { e.preventDefault(); closeTools(); });
+  ts?.addEventListener('click', (e) => { if (e.target === ts) closeTools(); });
+  document.querySelector('[data-close-tools]')?.addEventListener('click', closeTools);
+  // Deslizar hacia abajo desde la cabecera del panel para cerrarlo
+  let startY = 0;
+  let dy = 0;
+  const drag = ts?.querySelector<HTMLElement>('[data-ts-drag]');
+  drag?.addEventListener('touchstart', (e) => { startY = e.touches[0]!.clientY; dy = 0; if (tsInner) tsInner.style.transition = 'none'; }, { passive: true });
+  drag?.addEventListener('touchmove', (e) => {
+    dy = Math.max(0, e.touches[0]!.clientY - startY);
+    if (tsInner) tsInner.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  drag?.addEventListener('touchend', () => {
+    if (tsInner) tsInner.style.transition = '';
+    if (dy > 80) closeTools();
+    else if (tsInner) tsInner.style.transform = '';
+  });
   // Cerrar desplegables al hacer clic fuera o al abrir otro
   const dds = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-dropdown]'));
   dds.forEach((d) => d.addEventListener('toggle', () => { if (d.open) dds.forEach((o) => o !== d && (o.open = false)); }));

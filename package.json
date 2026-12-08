@@ -21,8 +21,8 @@
     "prebuild": "node scripts/copy-pdfjs.mjs",
     "test:all": "npm run build && vitest run && playwright test",
     "assets": "node scripts/gen-assets.mjs",
-    "screens": "node scripts/screens.mjs",
-    "audit": "node scripts/audit.mjs"
+    "audit": "node scripts/audit.mjs",
+    "readme:shots": "node scripts/readme-shots.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
@@ -56,5 +56,22 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.1"
-  }
+  },
+  "license": "AGPL-3.0-only",
+  "homepage": "https://firmargratis.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EstebanAdso/FirmarGratis.git"
+  },
+  "keywords": [
+    "firmar pdf",
+    "firma electrónica",
+    "firma digital",
+    "firmar documentos",
+    "pdf",
+    "firmar word",
+    "privacidad",
+    "pwa",
+    "gratis"
+  ]
 }

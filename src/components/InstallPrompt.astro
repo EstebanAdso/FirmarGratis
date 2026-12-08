@@ -1,0 +1,200 @@
+---
+// Instalar la app (PWA):
+//  - Android/Chrome/Edge: usa el aviso nativo de instalación (beforeinstallprompt).
+//  - iPhone/iPad: Apple no permite instalar desde un botón → guía visual (Compartir → Agregar a inicio).
+// Cualquier elemento con [data-install-app] abre este flujo.
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+---
+<div class="ip-card" id="ip-card" role="region" aria-label="Instalar la app" hidden>
+  <span class="ip-logo" aria-hidden="true"><Logo /></span>
+  <div class="ip-text">
+    <strong>Instala FirmarGratis</strong>
+    <span>Gratis, sin tienda y funciona sin internet</span>
+  </div>
+  <button type="button" class="btn btn--sm ip-go" data-install-app>Instalar</button>
+  <button type="button" class="ip-x" data-install-dismiss aria-label="No mostrar por ahora"><Icon name="close" size={18} /></button>
+</div>
+
+<dialog class="ip-guide" id="ip-guide" aria-labelledby="ip-guide-title">
+  <div class="ip-sheet">
+    <span class="ip-grip" aria-hidden="true"></span>
+    <header class="ip-head">
+      <span class="ip-logo ip-logo--lg" aria-hidden="true"><Logo /></span>
+      <div>
+        <h2 id="ip-guide-title">Instala FirmarGratis</h2>
+        <p>Queda en tu pantalla de inicio como una app, abre al instante y funciona sin internet.</p>
+      </div>
+      <button type="button" class="ip-close" data-guide-close aria-label="Cerrar"><Icon name="close" /></button>
+    </header>
+
+    <ol class="ip-steps" data-for="ios">
+      <li><span class="ip-n">1</span><span>Toca <b>Compartir</b> <span class="ip-chip"><Icon name="iosShare" size={18} /></span> en la barra de Safari (abajo en iPhone, arriba en iPad).</span></li>
+      <li><span class="ip-n">2</span><span>Desliza y elige <b>Agregar a inicio</b> <span class="ip-chip"><Icon name="addSquare" size={18} /></span></span></li>
+      <li><span class="ip-n">3</span><span>Toca <b>Agregar</b>. ¡Listo! Busca el ícono de FirmarGratis en tu pantalla.</span></li>
+    </ol>
+    <p class="ip-note hand" data-for="ios">también funciona desde Chrome en iPhone: Compartir → Agregar a inicio</p>
+
+    <ol class="ip-steps" data-for="android">
+      <li><span class="ip-n">1</span><span>Toca el menú <span class="ip-chip"><Icon name="dotsV" size={18} /></span> de tu navegador (arriba a la derecha).</span></li>
+      <li><span class="ip-n">2</span><span>Elige <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</span></li>
+      <li><span class="ip-n">3</span><span>Confirma con <b>Instalar</b>. El ícono aparecerá con tus apps.</span></li>
+    </ol>
+
+    <ol class="ip-steps" data-for="desktop">
+      <li><span class="ip-n">1</span><span>En Chrome o Edge, haz clic en el ícono de instalar <span class="ip-chip"><Icon name="install" size={18} /></span> en la barra de direcciones.</span></li>
+      <li><span class="ip-n">2</span><span>Confirma con <b>Instalar</b>. La abrirás como una aplicación de tu computador.</span></li>
+    </ol>
+
+    <button type="button" class="btn btn-block" data-guide-close autofocus>Entendido</button>
+  </div>
+</dialog>
+
+<style>
+  /* Tarjeta flotante (celular) */
+  .ip-card {
+    position: fixed; z-index: 44; left: 12px; right: 12px; bottom: calc(var(--bottom-nav-h) + 10px);
+    display: grid; grid-template-columns: 40px 1fr auto auto; gap: 10px; align-items: center;
+    padding: 10px 6px 10px 10px; border-radius: 18px;
+    background: var(--paper); color: var(--ink);
+    box-shadow: 0 14px 40px -12px rgb(14 22 48 / 0.45), inset 0 0 0 1px var(--line);
+    animation: ip-in 0.45s var(--ease-out);
+  }
+  .ip-card[hidden] { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ip-card { background: var(--surface); } }
+  @keyframes ip-in { from { transform: translateY(24px); opacity: 0; } }
+  .ip-card.is-leaving { transform: translateY(24px); opacity: 0; transition: transform 0.25s ease-in, opacity 0.25s ease-in; }
+  .ip-logo { width: 40px; height: 40px; display: block; }
+  .ip-logo :global(svg) { width: 100%; height: 100%; }
+  .ip-text { display: grid; line-height: 1.25; min-width: 0; }
+  .ip-text strong { font-size: 0.95rem; }
+  .ip-text span { font-size: 0.8rem; color: var(--ink-soft); }
+  .ip-go { min-height: 42px; padding-inline: 16px; }
+  .ip-x { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); }
+  @media (min-width: 640px) { .ip-card { left: auto; right: 24px; bottom: 24px; width: 400px; } }
+
+  /* Guía (hoja desde abajo en celular, diálogo centrado en pantallas grandes) */
+  .ip-guide { border: 0; padding: 0; margin: auto 0 0; width: 100%; max-width: 100%; background: transparent; color: var(--ink); }
+  .ip-guide::backdrop { background: rgb(14 22 48 / 0.5); }
+  .ip-sheet {
+    position: relative; display: grid; gap: 18px; padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+    background: var(--paper); border-radius: 22px 22px 0 0; box-shadow: var(--shadow-sheet);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ip-sheet { background: var(--surface); } }
+  .ip-guide[open] .ip-sheet { animation: ip-up 0.36s var(--ease-out); }
+  @keyframes ip-up { from { transform: translateY(40px); opacity: 0; } }
+  .ip-grip { position: absolute; top: 8px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--line); }
+  .ip-head { display: grid; grid-template-columns: 56px 1fr 44px; gap: 14px; align-items: start; }
+  .ip-logo--lg { width: 56px; height: 56px; }
+  .ip-head h2 { margin: 4px 0 4px; font-size: 1.3rem; }
+  .ip-head p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; }
+  .ip-close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); }
+  .ip-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ip-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); line-height: 1.45; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ip-steps li { background: var(--paper); } }
+  .ip-n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pen); color: var(--on-pen, #fff); font: 800 0.95rem var(--f-display); }
+  .ip-chip { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -4px 2px; vertical-align: middle; border-radius: 8px; background: var(--pen-wash); color: var(--pen); }
+  .ip-note { margin: -6px 0 0; font-size: 1.2rem; text-align: center; }
+  .ip-guide [data-for] { display: none; }
+  .ip-guide[data-platform='ios'] [data-for='ios'], .ip-guide[data-platform='android'] [data-for='android'], .ip-guide[data-platform='desktop'] [data-for='desktop'] { display: grid; }
+  .ip-guide[data-platform='ios'] p[data-for='ios'] { display: block; }
+  @media (min-width: 640px) {
+    .ip-guide { margin: auto; width: min(480px, 94vw); }
+    .ip-sheet { border-radius: var(--r-lg); padding: 28px; }
+    .ip-grip { display: none; }
+  }
+</style>
+
+<script>
+  const html = document.documentElement;
+  const card = document.getElementById('ip-card') as HTMLElement | null;
+  const guide = document.getElementById('ip-guide') as HTMLDialogElement | null;
+  const KEY = 'fg.install.dismissed';
+  const ua = navigator.userAgent;
+  const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  let deferred: (Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
+
+  if (standalone) html.classList.add('is-installed');
+
+  const dismissedRecently = () => {
+    try {
+      return Date.now() - Number(localStorage.getItem(KEY) || 0) < 21 * 24 * 3600 * 1000;
+    } catch {
+      return false;
+    }
+  };
+  // Reserva espacio al final de la página mientras la tarjeta está visible (no tapa el footer)
+  const setSpace = (on: boolean) => {
+    if (on && card) html.style.setProperty('--ip-space', `${card.offsetHeight + 16}px`);
+    else html.style.removeProperty('--ip-space');
+  };
+  const hideCard = (remember: boolean) => {
+    if (!card || card.hidden) return;
+    setSpace(false);
+    if (remember) {
+      try {
+        localStorage.setItem(KEY, String(Date.now()));
+      } catch {
+        /* sin almacenamiento */
+      }
+    }
+    card.classList.add('is-leaving');
+    setTimeout(() => ((card.hidden = true), card.classList.remove('is-leaving')), 250);
+  };
+  const maybeShowCard = () => {
+    if (!card || standalone || dismissedRecently()) return;
+    if (!(deferred || ios)) return; // sin forma de instalar: no molestar
+    if (!matchMedia('(max-width: 1023px)').matches && !deferred) return;
+    if (document.body.classList.contains('has-doc')) return; // no interrumpir mientras se firma
+    card.hidden = false;
+    setSpace(true);
+  };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e as typeof deferred;
+    html.classList.add('can-install');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferred = null;
+    html.classList.add('is-installed');
+    hideCard(true);
+  });
+  // Aparece unos segundos después de entrar, cuando ya se vio la página
+  setTimeout(maybeShowCard, 5000);
+
+  const openGuide = () => {
+    if (!guide) return;
+    guide.dataset.platform = ios ? 'ios' : android ? 'android' : 'desktop';
+    guide.showModal();
+  };
+  const install = async () => {
+    if (deferred) {
+      const ev = deferred;
+      deferred = null;
+      await ev.prompt();
+      const choice = await ev.userChoice.catch(() => ({ outcome: 'dismissed' }));
+      html.classList.remove('can-install');
+      hideCard(choice.outcome !== 'accepted');
+      return;
+    }
+    hideCard(false);
+    openGuide();
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-install-app]')) {
+      e.preventDefault();
+      // si se toca desde el panel de herramientas, cerrarlo primero
+      (document.getElementById('tools-sheet') as HTMLDialogElement | null)?.close();
+      install();
+    } else if (t.closest('[data-install-dismiss]')) hideCard(true);
+    else if (t.closest('[data-guide-close]')) guide?.close();
+  });
+  guide?.addEventListener('click', (e) => {
+    if (e.target === guide) guide.close();
+  });
+</script>

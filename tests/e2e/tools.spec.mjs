@@ -82,3 +82,42 @@ test('/firmar sin documento muestra la navegación del celular', async ({ page }
   await expect(page.locator('.page')).toHaveCount(2, { timeout: 20_000 });
   await expect(page.locator('.bottom-nav')).toBeHidden(); // con documento abierto, el editor usa su propia barra
 });
+
+test('borrador: quita el trazo que tocas y «Deshacer» lo recupera', async ({ page }) => {
+  await page.goto('/crear-firma');
+  await ready(page);
+  const cv = page.locator('.pad-canvas');
+  const b = await cv.boundingBox();
+  const inkPixels = () => page.evaluate(() => {
+    const c = document.querySelector('.pad-canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 16) if (d[i] > 10) n++;
+    return n;
+  });
+  const line = async (y) => {
+    await page.mouse.move(b.x + 30, b.y + y);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) await page.mouse.move(b.x + 30 + i * ((b.width - 60) / 12), b.y + y);
+    await page.mouse.up();
+  };
+  await line(b.height * 0.3);
+  await line(b.height * 0.7);
+  const both = await inkPixels();
+  await page.getByRole('radio', { name: 'Borrador' }).click();
+  await expect(page.getByRole('radio', { name: 'Borrador' })).toHaveAttribute('aria-checked', 'true');
+  // pasar el borrador por el primer trazo
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 5, b.y + b.height * 0.3);
+  await page.mouse.up();
+  await page.mouse.move(b.x - 20, b.y - 20); // salir para ocultar el indicador
+  const one = await inkPixels();
+  expect(one).toBeLessThan(both * 0.65);
+  expect(one).toBeGreaterThan(both * 0.35);
+  await page.getByRole('button', { name: /Deshacer/ }).first().click();
+  await expect.poll(inkPixels).toBeGreaterThan(both * 0.9);
+  // elegir una punta vuelve al modo dibujo
+  await page.getByRole('radio', { name: 'Pluma' }).click();
+  await expect(page.getByRole('radio', { name: 'Borrador' })).toHaveAttribute('aria-checked', 'false');
+});

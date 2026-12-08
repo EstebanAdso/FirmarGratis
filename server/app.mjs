@@ -34,8 +34,8 @@ function htmlRoutes(dist) {
   return out;
 }
 
-export function buildCsp(hashes) {
-  return { useDefaults: false, directives: cspDirectives(hashes, { reportUri: '/api/csp-report' }) };
+export function buildCsp(hashes, { upgrade = true } = {}) {
+  return { useDefaults: false, directives: cspDirectives(hashes, { reportUri: '/api/csp-report', upgrade }) };
 }
 
 export async function buildApp(opts = {}) {
@@ -85,7 +85,8 @@ export async function buildApp(opts = {}) {
 
   // --- Cabeceras de seguridad ---
   await app.register(helmet, {
-    contentSecurityPolicy: buildCsp(hashes),
+    // En local (http) no forzamos https: Safari/WebKit lo aplicaría también a localhost
+    contentSecurityPolicy: buildCsp(hashes, { upgrade: isProd }),
     crossOriginEmbedderPolicy: false,
     crossOriginOpenerPolicy: { policy: 'same-origin' },
     crossOriginResourcePolicy: { policy: 'same-origin' },
