@@ -40,6 +40,45 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
   const unit = useRef(0);
   const [empty, setEmpty] = useState(true);
   const [full, setFull] = useState(false);
+  // En pantallas táctiles el lienzo no dibuja hasta que está completo y centrado en la pantalla:
+  // así deslizar el dedo por encima mientras bajas por la página hace scroll y no firma por accidente.
+  const [touchUI, setTouchUI] = useState(false);
+  const [armed, setArmed] = useState(true);
+  const tap = useRef<{ x: number; y: number; t: number } | null>(null);
+  useEffect(() => {
+    // Solo en páginas con scroll; dentro de la hoja de firma del editor (un <dialog>) no hace falta
+    const coarse = matchMedia('(pointer: coarse)').matches && !boxRef.current?.closest('dialog');
+    setTouchUI(coarse);
+    if (!coarse) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = boxRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const top = Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0);
+      const navTop = document.querySelector<HTMLElement>('.bottom-nav');
+      const bottom = navTop && getComputedStyle(navTop).display !== 'none' ? navTop.getBoundingClientRect().top : vh;
+      const visibleH = bottom - top;
+      const fits = r.height <= visibleH;
+      const fully = r.top >= top - 4 && r.bottom <= bottom + 4;
+      const center = (r.top + r.bottom) / 2;
+      const centered = center > top + visibleH * 0.22 && center < bottom - visibleH * 0.22;
+      setArmed(fits ? fully && centered : r.top <= top + visibleH * 0.3 && r.bottom >= bottom - visibleH * 0.3);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll, { capture: true } as EventListenerOptions);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   const [portrait, setPortrait] = useState(false);
   const colorRef = useRef(color);
   colorRef.current = color;
@@ -199,10 +238,21 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     }
   };
 
+  const locked = () => touchUI && !armed && !full;
+
   const down = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    // Bloqueado: el dedo hace scroll; un toque corto centra el recuadro y lo habilita
+    if (e.pointerType === 'touch' && locked()) {
+      tap.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+      return;
+    }
     e.preventDefault();
-    canvasRef.current!.setPointerCapture(e.pointerId);
+    try {
+      canvasRef.current!.setPointerCapture(e.pointerId);
+    } catch {
+      /* puntero sintético o ya liberado */
+    }
     if (styleRef.current.tool === 'eraser') {
       erasing.current = { removed: [] };
       const p = pos(e);
@@ -242,7 +292,14 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
     redraw();
   };
 
-  const up = () => {
+  const up = (e?: PointerEvent) => {
+    const t = tap.current;
+    tap.current = null;
+    if (t && e && e.type === 'pointerup' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10 && performance.now() - t.t < 500) {
+      boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      setArmed(true);
+      return;
+    }
     current.current = null;
     if (erasing.current) {
       if (erasing.current.removed.length) history.current.push({ type: 'erase', removed: erasing.current.removed });
@@ -297,7 +354,7 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
   }));
 
   return (
-    <div ref={boxRef} class={`pad ${full ? 'pad--full' : ''} ${tool === 'eraser' ? 'pad--erase' : ''}`}>
+    <div ref={boxRef} class={`pad ${full ? 'pad--full' : ''} ${tool === 'eraser' ? 'pad--erase' : ''} ${touchUI && !full ? (armed ? 'pad--armed' : 'pad--locked') : ''}`}>
       <canvas
         ref={canvasRef}
         class="pad-canvas"
@@ -305,16 +362,19 @@ export const SignaturePad = forwardRef<PadHandle, Props>(function SignaturePad({
         aria-label={label}
         onPointerDown={down as never}
         onPointerMove={move as never}
-        onPointerUp={up}
-        onPointerCancel={up}
+        onPointerUp={up as never}
+        onPointerCancel={() => ((tap.current = null), up())}
         onPointerLeave={leave}
       />
-      <div class="pad-line" aria-hidden="true">
-        <span>✕</span>
-      </div>
-      {empty && (
+      <div class="pad-line" aria-hidden="true" />
+      {touchUI && !armed && !full && (
+        <p class="pad-lock hand" aria-hidden="true">
+          baja un poco o toca aquí para firmar ✍
+        </p>
+      )}
+      {empty && (armed || !touchUI || full) && (
         <p class="pad-guide hand" aria-hidden="true">
-          {full && portrait ? 'Gira el celular para tener más espacio ↻' : guide}
+          {full && portrait ? 'Gira el celular para tener más espacio ↻' : touchUI ? guide.replace(' o mouse', '') : guide}
         </p>
       )}
       {!full ? (

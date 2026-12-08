@@ -292,7 +292,6 @@
 .pad { position: relative; height: clamp(180px, 34dvh, 280px); border-radius: var(--r-md); background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); overflow: hidden; }
 .pad-canvas { width: 100%; height: 100%; touch-action: none; cursor: crosshair; position: relative; z-index: 1; }
 .pad-line { position: absolute; left: 6%; right: 6%; bottom: 26%; border-bottom: 1.5px solid #b4c2d8; pointer-events: none; }
-.pad-line span { position: absolute; left: -2px; bottom: 2px; color: #8796b3; font-size: 0.95rem; }
 .pad-guide { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 16px; text-align: center; pointer-events: none; font-size: 1.7rem; color: #9aa9c4; }
 /* Botón «Ampliar» y modo pantalla completa */
 .pad-expand {
@@ -557,3 +556,14 @@ html.pad-full-open, html.pad-full-open body { overflow: hidden; }
 .cam-switch { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.1); color: #fff; }
 .cam-right .btn { --bg: #fff; --fg: #14213d; }
 @media (max-width: 639px) { .cam { width: 100vw; height: 100dvh; border-radius: 0; } .cam-view { aspect-ratio: auto; height: 100%; max-height: none; } }
+
+/* Lienzo táctil bloqueado hasta estar centrado (evita firmar al hacer scroll) */
+.pad--locked .pad-canvas { touch-action: pan-y; }
+.pad--locked { box-shadow: inset 0 0 0 1.5px var(--line); }
+.pad--locked .pad-canvas { opacity: 0.55; }
+.pad-lock {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 20px;
+  text-align: center; font-size: 1.45rem; color: #1d3fc4; pointer-events: none;
+  background: repeating-linear-gradient(-45deg, rgb(29 63 196 / 0.04) 0 10px, transparent 10px 20px);
+}
+.pad--armed { box-shadow: inset 0 0 0 2px #1d3fc4, 0 0 0 4px rgb(29 63 196 / 0.15); transition: box-shadow 0.25s; }

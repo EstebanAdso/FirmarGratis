@@ -141,3 +141,49 @@ test('Crear mi firma: el botón pasa a «Descargar PNG» y cualquier cambio lo d
   await page.getByLabel('Tu nombre').fill('Ana R.');
   await expect(page.getByRole('button', { name: /Crear mi firma/ })).toBeVisible();
 });
+
+test('celular: deslizar el dedo sobre la firma mientras haces scroll no dibuja; centrada sí', async ({ page }, info) => {
+  test.skip(!['celular', 'iphone'].includes(info.project.name), 'solo pantallas táctiles');
+  await page.goto('/crear-firma');
+  await ready(page);
+  const pad = page.locator('.pad');
+  const swipe = (dy) => page.evaluate((dy) => {
+    const c = document.querySelector('.pad-canvas');
+    const r = c.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const ev = (type, yy) => c.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: x, clientY: yy, bubbles: true, cancelable: true, button: 0, buttons: 1 }));
+    ev('pointerdown', y);
+    for (let i = 1; i <= 8; i++) ev('pointermove', y + (dy * i) / 8);
+    ev('pointerup', y + dy);
+  }, dy);
+  const ink = () => page.evaluate(() => {
+    const c = document.querySelector('.pad-canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 16) if (d[i] > 10) n++;
+    return n;
+  });
+  // Al cargar, el recuadro queda abajo (no centrado): bloqueado
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(pad).toHaveClass(/pad--locked/);
+  await expect(page.locator('.pad-lock')).toBeVisible();
+  await swipe(-120);
+  expect(await ink()).toBe(0);
+  // Un toque corto lo centra y lo habilita
+  await page.evaluate(() => {
+    const c = document.querySelector('.pad-canvas');
+    const r = c.getBoundingClientRect();
+    const o = { pointerType: 'touch', pointerId: 8, isPrimary: true, clientX: r.left + 40, clientY: r.top + 40, bubbles: true, cancelable: true, button: 0 };
+    c.dispatchEvent(new PointerEvent('pointerdown', o));
+    c.dispatchEvent(new PointerEvent('pointerup', o));
+  });
+  await expect(pad).toHaveClass(/pad--armed/);
+  await page.waitForTimeout(700); // termina el scroll suave
+  await expect(pad).toHaveClass(/pad--armed/);
+  await swipe(60);
+  await expect.poll(ink).toBeGreaterThan(0);
+  // Si vuelves arriba, se bloquea de nuevo
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(pad).toHaveClass(/pad--locked/);
+});
