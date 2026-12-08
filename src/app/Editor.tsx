@@ -890,6 +890,10 @@ function FinishSheet({ open, onClose, bytes, items, name, onNew }: { open: boole
           <button type="button" class="btn btn-block" onClick={build} disabled={busy}>
             <Icon name="download" /> {busy ? 'Creando PDF…' : 'Descargar PDF firmado'}
           </button>
+          <p class="legal-note">
+            Al descargar declaras que la firma es tuya o que tienes autorización para usarla. FirmarGratis no verifica identidades ni garantiza la validez legal del documento.{' '}
+            <a href="/terminos" target="_blank" rel="noopener">Términos</a>
+          </p>
         </div>
       ) : (
         <div class="finish finish--done">

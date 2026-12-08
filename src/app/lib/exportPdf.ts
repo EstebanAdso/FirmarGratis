@@ -121,7 +121,7 @@ async function addCertificate(pdf: PDFDocument, original: Uint8Array, items: Ite
   line('Herramienta', 'FirmarGratis - firmargratis.com. El documento se proceso en el dispositivo de quien firma; no se subio a ningun servidor.');
   y -= 8;
   const note =
-    'Esta es una firma electronica simple. Su valor probatorio depende de la ley aplicable y del acuerdo entre las partes. No es una firma digital certificada ni una firma electronica avanzada o cualificada.';
+    'Esta es una firma electronica simple. Su valor probatorio depende de la ley aplicable y del acuerdo entre las partes. No es una firma digital certificada ni una firma electronica avanzada o cualificada. FirmarGratis no verifico la identidad de quien firma; los datos de fecha, hora y nombre provienen del dispositivo de quien firma. FirmarGratis no es una entidad de certificacion.';
   for (const chunk of wrap(note, 88)) {
     page.drawText(chunk, { x: 80, y, size: 9.5, font, color: soft });
     y -= 13;

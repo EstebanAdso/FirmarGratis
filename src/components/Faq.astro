@@ -24,6 +24,6 @@ const { items, title = 'Preguntas frecuentes' } = Astro.props;
   }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: '+'; flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--pen-wash); color: var(--pen); font: 600 1.4rem/1 var(--f-body); transition: transform .25s var(--ease-out); }
-  details[open] summary::after { transform: rotate(45deg); background: var(--pen); color: #fff; }
+  details[open] summary::after { transform: rotate(45deg); background: var(--pen); color: var(--on-pen, #fff); }
   details p { margin: 0 4px 24px; max-width: 68ch; color: var(--ink-soft); }
 </style>

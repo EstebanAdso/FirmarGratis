@@ -95,3 +95,23 @@ describe('rate limiting', () => {
     expect(codes).toContain(404);
   });
 });
+
+describe('archivos creados después de arrancar el servidor', () => {
+  it('sirve un asset nuevo (build con el servidor encendido) y bloquea traversal', async () => {
+    const { writeFileSync, rmSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const f = fileURLToPath(new URL('../../dist/_astro/zz-nuevo-test.css', import.meta.url));
+    writeFileSync(f, 'body{}');
+    try {
+      const r = await get('/_astro/zz-nuevo-test.css');
+      expect(r.statusCode).toBe(200);
+      expect(r.headers['content-type']).toMatch(/text\/css/);
+      expect(r.headers['cache-control']).toMatch(/immutable/);
+      for (const url of ['/_astro/../../package.json', '/_astro/%2e%2e/%2e%2e/package.json', '/.git/HEAD', '/_astro/.env']) {
+        expect([400, 404], url).toContain((await get(url)).statusCode);
+      }
+    } finally {
+      rmSync(f);
+    }
+  });
+});

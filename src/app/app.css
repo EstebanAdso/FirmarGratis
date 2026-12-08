@@ -138,8 +138,8 @@
 .tool svg { width: 24px; height: 24px; color: var(--pen); }
 .tool:hover { background: var(--pen-wash); }
 .tool:active { transform: scale(0.97); }
-.tool--main { background: var(--pen); color: #fff; }
-.tool--main svg { color: #fff; }
+.tool--main { background: var(--pen); color: var(--on-pen, #fff); }
+.tool--main svg { color: var(--on-pen, #fff); }
 .tool--main:hover { background: var(--pen-deep); }
 
 .sel-bar {
@@ -239,8 +239,8 @@
   border: 0; border-radius: 999px; background: var(--surface); font-weight: 650; white-space: nowrap;
 }
 .tab svg { color: var(--pen); }
-.tab[aria-selected='true'] { background: var(--pen); color: #fff; }
-.tab[aria-selected='true'] svg { color: #fff; }
+.tab[aria-selected='true'] { background: var(--pen); color: var(--on-pen, #fff); }
+.tab[aria-selected='true'] svg { color: var(--on-pen, #fff); }
 
 .colors { display: flex; gap: 10px; margin-bottom: 12px; }
 .swatch {
@@ -282,6 +282,7 @@
 
 .finish { display: grid; gap: 6px; }
 .finish--done { justify-items: center; text-align: center; gap: 10px; }
+.legal-note { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--ink-soft); }
 .finish--done p { margin: 0 0 6px; }
 
 /* ---------- Herramientas ---------- */

@@ -147,7 +147,7 @@ export const LANDINGS: Landing[] = [
     ],
     body: [
       'Muchas plataformas de firma cobran una suscripción mensual aunque solo necesites firmar un documento. FirmarGratis existe para esas personas: firmas cuando lo necesitas, sin pagar.',
-      'Ofrecemos firma electrónica simple: tu firma manuscrita incorporada al documento. Es válida para la mayoría de acuerdos entre particulares y empresas, y puedes agregar una hoja de constancia con la fecha, la hora y la huella digital (SHA-256) del documento.',
+      'FirmarGratis incorpora tu firma manuscrita al documento, lo que equivale a una firma electrónica simple. No somos entidad de certificación ni verificamos identidades. Suele aceptarse en acuerdos entre particulares y empresas (siempre confirma con quien recibe el documento), y puedes agregar una hoja de constancia con la fecha, la hora y la huella digital (SHA-256) del documento.',
       'Para trámites que exigen firma digital con certificado (por ejemplo, ciertos trámites públicos) necesitarás un certificado de una entidad autorizada.',
     ],
     faq: [
@@ -179,7 +179,7 @@ export const ARTICLES: Article[] = [
     intro: 'En Colombia, la firma electrónica tiene reconocimiento legal desde la Ley 527 de 1999. Te explicamos, en palabras simples, qué puedes firmar con FirmarGratis y cuándo necesitas algo más.',
     sections: [
       { h: '¿Qué dice la ley?', p: ['La Ley 527 de 1999 establece que, cuando la ley exija una firma, ese requisito se cumple con un mensaje de datos si se usa un método que identifique a la persona y que sea confiable y apropiado para el propósito del documento.', 'El Decreto 2364 de 2012 (hoy compilado en el Decreto 1074 de 2015) reglamentó la firma electrónica: acepta cualquier tecnología y permite que las partes acuerden el método de firma.'] },
-      { h: 'Firma electrónica vs. firma digital en Colombia', p: ['La firma digital es una clase especial de firma electrónica que usa un certificado emitido por una entidad de certificación acreditada ante ONAC. Tiene presunciones legales más fuertes.', 'FirmarGratis ofrece firma electrónica simple. Es útil para contratos entre particulares, cartas, autorizaciones, cotizaciones y la mayoría de documentos cotidianos.'] },
+      { h: 'Firma electrónica vs. firma digital en Colombia', p: ['La firma digital es una clase especial de firma electrónica que usa un certificado emitido por una entidad de certificación acreditada ante ONAC. Tiene presunciones legales más fuertes.', 'FirmarGratis no es una entidad de certificación: solo coloca tu firma manuscrita en el documento (firma electrónica simple). Suele usarse en contratos entre particulares, cartas, autorizaciones y cotizaciones, pero su aceptación depende de quien recibe el documento.'] },
       { h: '¿Cuándo no es suficiente?', p: ['Cuando una entidad o norma exige expresamente firma digital certificada (por ejemplo, algunos trámites ante entidades públicas, facturación o actos que requieren notaría). En esos casos debes usar un certificado digital.'] },
       { h: 'Consejos para reforzar tu firma', p: ['Agrega la hoja de constancia con fecha, hora y huella SHA-256. Envía el documento firmado desde tu correo o WhatsApp personal: el mensaje también sirve como prueba de quién lo envió y cuándo.'] },
     ],

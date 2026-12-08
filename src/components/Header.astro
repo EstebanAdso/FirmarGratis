@@ -30,7 +30,7 @@ const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
           ))}
         </div>
       </details>
-      <a href="/firma-electronica-vs-firma-digital" aria-current={cur('/firma-electronica-vs-firma-digital')}>¿Es válida?</a>
+      <a href="/firma-electronica-vs-firma-digital" aria-current={cur('/firma-electronica-vs-firma-digital')}>Validez legal</a>
       <a href="/privacidad" aria-current={cur('/privacidad')}>Privacidad</a>
       <a class="btn btn--sm" href="/firmar"><Icon name="sign" /> Firmar ahora</a>
     </nav>
@@ -59,6 +59,7 @@ const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
     <div class="menu-group">Ayuda</div>
     {LEGAL_PAGES.map((p) => <a href={p.href}><Icon name="info" />{p.name}</a>)}
     <a href="/privacidad"><Icon name="lock" />Privacidad</a>
+    <a href="/terminos"><Icon name="shield" />Términos y aviso legal</a>
   </nav>
 </dialog>
 

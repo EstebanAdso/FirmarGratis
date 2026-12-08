@@ -7,7 +7,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import compress from '@fastify/compress';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -168,11 +168,35 @@ export async function buildApp(opts = {}) {
   });
 
   // Rutas "limpias": /firmar → firmar.html ; el resto 404 con nuestra página
+  // También sirve archivos creados DESPUÉS de arrancar (p. ej. tras `npm run build` con el servidor encendido),
+  // porque @fastify/static con wildcard:false solo registra los archivos que existían al iniciar.
+  const distRoot = resolve(dist) + sep;
+  const isFile = (p) => {
+    try {
+      return statSync(p).isFile();
+    } catch {
+      return false;
+    }
+  };
   app.get('/*', async (req, reply) => {
-    const path = decodeURIComponent(req.url.split('?')[0]).replace(/\/+$/, '') || '/';
-    if (path !== '/' && routes.has(path) && /^[a-z0-9\-/]+$/.test(path)) {
+    let path;
+    try {
+      path = decodeURIComponent(req.url.split('?')[0]).replace(/\/+$/, '') || '/';
+    } catch {
+      return reply.callNotFound();
+    }
+    if (path === '/' || path.includes('\0')) return reply.callNotFound();
+    // Página limpia: /firmar → firmar.html
+    if (/^[a-z0-9\-/]+$/.test(path) && (routes.has(path) || isFile(join(dist, `${path.slice(1)}.html`)))) {
       reply.header('Cache-Control', 'no-cache');
       return reply.sendFile(`${path.slice(1)}.html`);
+    }
+    // Archivo estático nuevo: solo dentro de dist/, sin ocultos (salvo /.well-known) y sin "..".
+    const segs = path.slice(1).split('/');
+    const hidden = segs.some((s, i) => s.startsWith('.') && !(i === 0 && s === '.well-known'));
+    const abs = resolve(dist, path.slice(1));
+    if (!hidden && !segs.includes('..') && abs.startsWith(distRoot) && isFile(abs)) {
+      return reply.sendFile(path.slice(1));
     }
     return reply.callNotFound();
   });

@@ -182,15 +182,19 @@ const jsonLd = [
   <!-- ============ LEGAL HONESTO ============ -->
   <section class="legal wrap" aria-labelledby="legal-title">
     <div class="legal-card grid-paper">
-      <h2 id="legal-title">¿Es válida esta firma?</h2>
+      <h2 id="legal-title">Lo que debes saber antes de firmar</h2>
       <p>
-        Es una <strong>firma electrónica simple</strong>. En Colombia, México, España y la Unión Europea la ley no permite negarle validez solo por ser electrónica, y sirve como prueba. Para trámites que exigen <em>firma digital certificada</em> (notarías, algunas entidades públicas) necesitas un certificado de una entidad autorizada.
+        FirmarGratis pone <strong>tu firma manuscrita</strong> en el documento, como si firmaras con bolígrafo. Eso equivale a una <strong>firma electrónica simple</strong>: en Colombia, México, España y la Unión Europea la ley no permite rechazarla solo por ser electrónica, pero su aceptación depende de cada trámite y de quien recibe el documento.
+      </p>
+      <p>
+        <strong>No somos una entidad de certificación</strong>, no ofrecemos firma digital certificada, no verificamos identidades y <strong>no garantizamos</strong> que un documento sea aceptado. Si un trámite exige <em>firma digital</em>, <em>e.firma</em> o <em>certificado digital</em>, necesitas uno emitido por una entidad autorizada. Firma solo con tu propia firma.
       </p>
       <div class="legal-links">
         <a class="chip" href="/firma-electronica-colombia">Colombia</a>
         <a class="chip" href="/firma-electronica-mexico">México</a>
         <a class="chip" href="/firma-electronica-espana">España</a>
         <a class="chip" href="/firma-electronica-vs-firma-digital">Electrónica vs. digital</a>
+        <a class="chip" href="/terminos">Términos y aviso legal</a>
       </div>
     </div>
   </section>
@@ -282,7 +286,7 @@ const jsonLd = [
   .tool-row strong { display: block; font-weight: 750; }
   .tool-row small { color: var(--ink-soft); font-size: .92rem; }
   .tool-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--pen-wash); color: var(--pen); }
-  .tool-row:hover .tool-ico { background: var(--pen); color: #fff; }
+  .tool-row:hover .tool-ico { background: var(--pen); color: var(--on-pen, #fff); }
   .tool-row :global(.tool-go) { color: var(--ink-soft); transition: transform .2s var(--ease-out); }
   .tool-row:hover :global(.tool-go) { transform: translateX(4px); color: var(--pen); }
 
