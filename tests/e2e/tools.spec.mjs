@@ -71,7 +71,7 @@ test('firmar en pantalla completa y la firma se recorta al volver', async ({ pag
   expect(ink.minX).toBeGreaterThan(0);
   expect(ink.maxX).toBeLessThan(ink.w - 1);
   await page.getByRole('button', { name: /Crear mi firma/ }).click();
-  await expect(page.locator('.result-box img')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Descargar PNG|Guardar imagen/ })).toBeVisible();
 });
 
 test('/firmar sin documento muestra la navegación del celular', async ({ page }, info) => {
@@ -120,4 +120,24 @@ test('borrador: quita el trazo que tocas y «Deshacer» lo recupera', async ({ p
   // elegir una punta vuelve al modo dibujo
   await page.getByRole('radio', { name: 'Pluma' }).click();
   await expect(page.getByRole('radio', { name: 'Borrador' })).toHaveAttribute('aria-checked', 'false');
+});
+
+test('Crear mi firma: el botón pasa a «Descargar PNG» y cualquier cambio lo devuelve a «Crear mi firma»', async ({ page }) => {
+  await page.goto('/crear-firma');
+  await ready(page);
+  await page.getByRole('button', { name: 'Escribir', exact: true }).click();
+  await page.getByLabel('Tu nombre').fill('Ana Ruiz');
+  await page.getByRole('button', { name: /Crear mi firma/ }).click();
+  await expect(page.getByRole('button', { name: /Crear mi firma/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Descargar PNG/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Usarla en un documento/ })).toBeVisible();
+  await expect(page.locator('.result-box')).toHaveCount(0); // sin vista previa repetida
+  // cambiar el color invalida la firma creada
+  await page.getByRole('radio', { name: /Tinta azul/ }).click();
+  await expect(page.getByRole('button', { name: /Crear mi firma/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Descargar PNG/ })).toHaveCount(0);
+  // y escribir otra cosa también
+  await page.getByRole('button', { name: /Crear mi firma/ }).click();
+  await page.getByLabel('Tu nombre').fill('Ana R.');
+  await expect(page.getByRole('button', { name: /Crear mi firma/ })).toBeVisible();
 });

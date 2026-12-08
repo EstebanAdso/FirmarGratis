@@ -18,6 +18,8 @@ export interface Item {
   text?: string;
   color?: string; // #rrggbb
   role?: 'signature' | 'initials' | 'date' | 'text' | 'check';
+  /** Campo detectado que este elemento rellena (para ocultar el campo y volver a mostrarlo si se borra) */
+  fieldId?: string;
 }
 
 export interface Box { x: number; y: number; width: number; height: number }

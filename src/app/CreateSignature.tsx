@@ -17,6 +17,7 @@ export default function CreateSignature() {
   const setInk = (v: InkPrefs) => {
     setInkState(v);
     saveInk(v);
+    setResult(null);
   };
   const [text, setText] = useState('');
   const [font, setFont] = useState(0);
@@ -49,17 +50,17 @@ export default function CreateSignature() {
   return (
     <div class="tool-app create-sig">
       <div class="seg" role="group" aria-label="Cómo crear la firma">
-        <button type="button" aria-pressed={mode === 'draw'} onClick={() => setMode('draw')}>
+        <button type="button" aria-pressed={mode === 'draw'} onClick={() => (setMode('draw'), setResult(null))}>
           Dibujar
         </button>
-        <button type="button" aria-pressed={mode === 'type'} onClick={() => setMode('type')}>
+        <button type="button" aria-pressed={mode === 'type'} onClick={() => (setMode('type'), setResult(null))}>
           Escribir
         </button>
       </div>
       <InkControls value={ink} onChange={setInk} showBrushes={mode === 'draw'} tool={tool} onTool={setTool} />
       {mode === 'draw' ? (
         <>
-          <SignaturePad ref={pad} color={color} brush={ink.brush} thickness={ink.thickness} tool={tool} onChange={(e, u) => (setEmpty(e), setCanUndo(u))} guide="Firma aquí con tu dedo o mouse" />
+          <SignaturePad ref={pad} color={color} brush={ink.brush} thickness={ink.thickness} tool={tool} onChange={(e, u) => (setEmpty(e), setCanUndo(u), setResult(null))} guide="Firma aquí con tu dedo o mouse" />
           <div class="row-end" style={{ marginTop: 0 }}>
             <button type="button" class="btn btn--ghost btn--sm" disabled={!canUndo} onClick={() => pad.current?.undo()}>
               <Icon name="undo" /> Deshacer
@@ -73,11 +74,11 @@ export default function CreateSignature() {
         <>
           <label class="field">
             <span>Tu nombre</span>
-            <input type="text" value={text} maxLength={60} autoComplete="name" placeholder="Ej: María González" onInput={(e) => setText((e.target as HTMLInputElement).value)} />
+            <input type="text" value={text} maxLength={60} autoComplete="name" placeholder="Ej: María González" onInput={(e) => (setText((e.target as HTMLInputElement).value), setResult(null))} />
           </label>
           <div class="font-list" role="radiogroup" aria-label="Estilo">
             {SIGN_FONTS.map((f, i) => (
-              <button key={f.family} type="button" role="radio" aria-checked={font === i} class="font-opt" style={{ fontFamily: `"${f.family}", cursive`, fontWeight: f.weight, color }} onClick={() => setFont(i)}>
+              <button key={f.family} type="button" role="radio" aria-checked={font === i} class="font-opt" style={{ fontFamily: `"${f.family}", cursive`, fontWeight: f.weight, color }} onClick={() => (setFont(i), setResult(null))}>
                 <span>{text.trim() || 'María González'}</span>
                 <small>{f.label}</small>
               </button>
@@ -90,22 +91,22 @@ export default function CreateSignature() {
           {msg}
         </p>
       )}
-      <button type="button" class="btn btn-block" onClick={make}>
-        <Icon name="sparkles" /> Crear mi firma
-      </button>
-      {result && (
-        <div class="result-box" role="status">
-          <div class="upload-preview grid-paper">
-            <img src={result} alt="Tu firma" />
-          </div>
-          <p>Tu firma quedó guardada en este dispositivo para usarla al firmar.</p>
-          {apple && <p class="small muted">En iPhone elige «Guardar imagen» para llevarla a Fotos. También puedes mantener presionada la imagen de arriba.</p>}
+      {/* Un solo lugar de acción: «Crear» se convierte en «Descargar» + «Usarla»; cualquier cambio vuelve a «Crear» */}
+      {!result ? (
+        <button type="button" class="btn btn-block" onClick={make}>
+          <Icon name="sparkles" /> Crear mi firma
+        </button>
+      ) : (
+        <div class="sig-ready" role="status">
           <button type="button" class="btn btn-block" onClick={download}>
-            <Icon name={apple ? 'share' : 'download'} /> {apple ? 'Guardar imagen (PNG)' : 'Descargar PNG (fondo transparente)'}
+            <Icon name={apple ? 'share' : 'download'} /> {apple ? 'Guardar imagen (PNG)' : 'Descargar PNG'}
           </button>
           <a class="btn btn-block btn--hl" href="/firmar">
-            <Icon name="sign" /> Usarla para firmar un documento
+            <Icon name="sign" /> Usarla en un documento
           </a>
+          <p class="sig-ready-note">
+            <Icon name="check" size={16} /> {apple ? 'Guardada · elige «Guardar imagen» para Fotos' : 'Guardada en este dispositivo'}
+          </p>
         </div>
       )}
     </div>

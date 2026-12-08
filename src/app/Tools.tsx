@@ -6,6 +6,7 @@ import { Icon } from './Icon';
 import { detectKind, FileError, prettyBytes, baseName, MAX_PAGES } from './lib/files';
 import { docxToPdf, imagesToPdf, type FitMode } from './lib/convert';
 import { openPdf, pageSizes, renderPage, type PageSize } from './lib/pdfview';
+import { CameraCapture, prefersInPageCamera } from './CameraCapture';
 import { downloadBytes, shareBytes, canShareFiles, stashFile, saveBlob, isAppleMobile } from './lib/io';
 
 export type ToolMode = 'merge' | 'images' | 'scan' | 'word' | 'organize';
@@ -257,6 +258,9 @@ function ImagesToPdf({ scan }: { scan: boolean }) {
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [out, setOut] = useState<Uint8Array | null>(null);
+  const [inPageCam, setInPageCam] = useState(false);
+  const [camOpen, setCamOpen] = useState(false);
+  useEffect(() => setInPageCam(scan && prefersInPageCamera()), []);
 
   useEffect(() => () => imgs.forEach((i) => URL.revokeObjectURL(i.url)), []);
 
@@ -323,7 +327,17 @@ function ImagesToPdf({ scan }: { scan: boolean }) {
         <>
           {scan ? (
             <>
-              <Picker accept="image/*" capture label="Tomar foto del documento" onFiles={add} zone={{ hint: 'apunta la cámara a la hoja', formats: 'Una foto por página · luz pareja, sin sombras' }} />
+              {inPageCam ? (
+                <button type="button" class="picker-zone" onClick={() => setCamOpen(true)}>
+                  <p class="hand" aria-hidden="true">apunta la cámara a la hoja</p>
+                  <span class="btn pz-btn">
+                    <Icon name="camera" /> Tomar foto del documento
+                  </span>
+                  <small>Usa la cámara de tu computador · varias páginas seguidas</small>
+                </button>
+              ) : (
+                <Picker accept="image/*" capture label="Tomar foto del documento" onFiles={add} zone={{ hint: 'apunta la cámara a la hoja', formats: 'Una foto por página · luz pareja, sin sombras' }} />
+              )}
               <Picker accept="image/*" multiple label="O elegir fotos de la galería" onFiles={add} />
             </>
           ) : (
@@ -333,7 +347,14 @@ function ImagesToPdf({ scan }: { scan: boolean }) {
       ) : (
         <>
           <div class="options-row">
-            {scan && <Picker accept="image/*" capture label="Tomar otra foto" onFiles={add} />}
+            {scan &&
+              (inPageCam ? (
+                <button type="button" class="btn btn--ghost" onClick={() => setCamOpen(true)}>
+                  <Icon name="camera" /> Tomar más fotos
+                </button>
+              ) : (
+                <Picker accept="image/*" capture label="Tomar otra foto" onFiles={add} />
+              ))}
             <Picker accept="image/*" multiple label={scan ? 'Agregar de la galería' : 'Agregar más imágenes'} onFiles={add} />
           </div>
           <div class="options-row">
@@ -368,6 +389,7 @@ function ImagesToPdf({ scan }: { scan: boolean }) {
           {err}
         </p>
       )}
+      {inPageCam && <CameraCapture open={camOpen} onClose={() => setCamOpen(false)} onCapture={(f) => add([f])} />}
       {imgs.length > 0 && (
         <button type="button" class="btn btn-block" disabled={!!busy} onClick={run}>
           <Icon name="file" /> {busy || `Crear PDF (${imgs.length} pág.)`}

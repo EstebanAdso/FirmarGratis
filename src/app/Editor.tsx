@@ -8,6 +8,7 @@ import { openPdf, pageSizes, renderPage, type PageSize } from './lib/pdfview';
 import { FileError, baseName } from './lib/files';
 import { clampItem, uid, type Item } from './lib/placement';
 import { markPng } from './lib/signature';
+import { detectFields, fieldOrder, autofillSuggestions, rememberValue, TODAY_FOR, type Field } from './lib/fields';
 import { downloadBytes, shareBytes, canShareFiles, takeStashedFile, isAppleMobile, saveBlob } from './lib/io';
 
 type Phase = 'empty' | 'loading' | 'ready';
@@ -48,6 +49,12 @@ export default function Editor() {
   const [moreOpen, setMoreOpen] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const live = useRef<HTMLParagraphElement>(null);
+  // «Rellenar y firmar»: campos detectados en el documento
+  const [fields, setFields] = useState<Field[]>([]);
+  const [showFields, setShowFields] = useState(true);
+  const [editingField, setEditingField] = useState<string | null>(null);
+  const sigField = useRef<Field | null>(null);
+  const docToken = useRef(0);
 
   const announce = (t: string) => {
     if (live.current) live.current.textContent = t;
@@ -91,6 +98,16 @@ export default function Editor() {
       const s = await pageSizes(d);
       doc?.loadingTask.destroy();
       setDoc(d);
+      // Detectar campos en segundo plano (no bloquea la apertura del documento)
+      const token = ++docToken.current;
+      setFields([]);
+      setEditingField(null);
+      setShowFields(true);
+      detectFields(d).then((f) => {
+        if (token !== docToken.current) return;
+        setFields(f);
+        if (f.length) announce(`Encontramos ${f.length} campo${f.length === 1 ? '' : 's'} para rellenar. Toca uno para escribir o firmar.`);
+      });
       setSizes(s);
       setBytes(pdfBytes);
       setName(baseName(file.name));
@@ -222,7 +239,70 @@ export default function Editor() {
   const onSig = (r: SigResult) => {
     const kind = sheet.kind;
     setSheet({ open: false, kind });
+    const f = sigField.current;
+    sigField.current = null;
+    if (f) return fitIntoField(f, r, kind);
     startPending({ kind: 'image', src: r.url, ratio: r.ratio, role: kind, widthFrac: kind === 'initials' ? 0.12 : 0.3 });
+  };
+
+  // ---------- Rellenar campos detectados ----------
+  const filled = useMemo(() => new Set(items.map((i) => i.fieldId).filter(Boolean) as string[]), [items]);
+  const openFields = useMemo(() => fields.filter((f) => !filled.has(f.id)).sort(fieldOrder), [fields, filled]);
+
+  /** Coloca la firma sobre la línea: ancho de la raya, alto proporcional, apoyada en la línea */
+  const fitIntoField = (f: Field, r: SigResult, role: 'signature' | 'initials') => {
+    const s = sizes[f.page]!;
+    const lineW = f.w * s.w;
+    const maxW = Math.max(lineW * 0.95, 90);
+    const maxH = Math.max(f.h * s.h * 3.4, 34);
+    let hPts = Math.min(maxH, maxW / r.ratio);
+    const wPts = hPts * r.ratio;
+    const w = wPts / s.w;
+    const h = hPts / s.h;
+    const x = f.x + (f.w - w) / 2;
+    const y = f.y + f.h * 0.9 - h;
+    const it = clampItem({ id: uid(), page: f.page, kind: 'image', src: r.url, role, fieldId: f.id, x, y, w, h } as Item);
+    commit((prev) => [...prev, it]);
+    setSel(it.id);
+    announce('Firma colocada en su lugar.');
+  };
+
+  const fillText = (f: Field, raw: string, goNext: boolean) => {
+    const text = raw.trim().slice(0, 200);
+    setEditingField(null);
+    if (!text) return;
+    rememberValue(f.kind, text);
+    const s = sizes[f.page]!;
+    let hPts = f.h * s.h; // alto ≈ tamaño de letra del documento
+    const fit = f.w * s.w * 1.08;
+    const natural = measureTextRatio(text) * hPts;
+    if (natural > fit && f.w > 0.06) hPts = Math.max(hPts * 0.6, (hPts * fit) / natural);
+    const it = clampItem({
+      id: uid(), page: f.page, kind: 'text', text, color: '#111827', role: 'text', fieldId: f.id,
+      x: f.x + 0.004, y: f.y + f.h - hPts / s.h, w: (measureTextRatio(text) * hPts) / s.w, h: hPts / s.h,
+    } as Item);
+    commit((prev) => [...prev, it]);
+    if (goNext) {
+      const next = openFields.find((o) => o.id !== f.id && o.type === 'text' && fieldOrder(o, f) > 0);
+      if (next) {
+        setEditingField(next.id);
+        stageRef.current?.querySelector(`[data-field="${next.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+  };
+
+  const onFieldClick = (f: Field) => {
+    setSel(null);
+    if (f.type === 'text') setEditingField(f.id);
+    else if (f.type === 'signature') {
+      sigField.current = f;
+      setSheet({ open: true, kind: 'signature' });
+    } else {
+      const m = markPng('check', '#111827');
+      const s = sizes[f.page]!;
+      const side = Math.min(f.w * s.w, f.h * s.h) * 0.9;
+      commit((prev) => [...prev, clampItem({ id: uid(), page: f.page, kind: 'image', src: m.url, role: 'check', fieldId: f.id, x: f.x + (f.w - side / s.w) / 2, y: f.y + (f.h - side / s.h) / 2, w: side / s.w, h: side / s.h } as Item)]);
+    }
   };
 
   const placeAt = (page: number, nx: number, ny: number) => {
@@ -450,6 +530,31 @@ export default function Editor() {
 
       {/* Hoja */}
       <div class="ed-stage" ref={stageRef} onPointerDown={(e) => e.target === stageRef.current && setSel(null)}>
+        {!pending && fields.length > 0 && (
+          <div class={`fields-hint ${showFields ? '' : 'is-off'}`} role="status">
+            {showFields ? (
+              <>
+                <Icon name="sparkles" size={18} />
+                <span>
+                  {openFields.length ? (
+                    <>
+                      <b>{openFields.length}</b> campo{openFields.length === 1 ? '' : 's'} por rellenar · toca uno para escribir o firmar
+                    </>
+                  ) : (
+                    <>¡Todos los campos están listos!</>
+                  )}
+                </span>
+                <button type="button" onClick={() => (setShowFields(false), setEditingField(null))}>
+                  Ocultar
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setShowFields(true)}>
+                <Icon name="sparkles" size={16} /> Mostrar campos detectados
+              </button>
+            )}
+          </div>
+        )}
         {pending && (
           <div class="place-hint" role="status">
             <span class="hand">
@@ -479,6 +584,11 @@ export default function Editor() {
               onChange={update}
               onBegin={() => (past.current.push(items), (future.current = []))}
               onRemove={remove}
+              fields={showFields && !pending ? openFields.filter((f) => f.page === i) : []}
+              editingField={editingField}
+              onFieldClick={onFieldClick}
+              onFieldCommit={fillText}
+              onFieldCancel={() => setEditingField(null)}
             />
           ))}
         <div class="stage-end">
@@ -538,7 +648,7 @@ export default function Editor() {
         </div>
       )}
 
-      <SignatureSheet open={sheet.open} kind={sheet.kind} onClose={() => setSheet((s) => ({ ...s, open: false }))} onDone={onSig} />
+      <SignatureSheet open={sheet.open} kind={sheet.kind} onClose={() => ((sigField.current = null), setSheet((s) => ({ ...s, open: false })))} onDone={onSig} />
       <TextDialog open={textDlg} onClose={() => setTextDlg(false)} onDone={(t) => (setTextDlg(false), addText(t))} />
       <SimpleSheet open={moreOpen} title="Agregar" onClose={() => setMoreOpen(false)}>
         <div class="tools-grid">
@@ -602,9 +712,14 @@ interface PageProps {
   onChange: (id: string, patch: Partial<Item>, record?: boolean) => void;
   onBegin: () => void;
   onRemove: (id: string) => void;
+  fields: Field[];
+  editingField: string | null;
+  onFieldClick: (f: Field) => void;
+  onFieldCommit: (f: Field, value: string, goNext: boolean) => void;
+  onFieldCancel: () => void;
 }
 
-function PageView({ doc, index, size, width, items, sel, placing, onPlace, onSelect, onChange, onBegin, onRemove }: PageProps) {
+function PageView({ doc, index, size, width, items, sel, placing, onPlace, onSelect, onChange, onBegin, onRemove, fields, editingField, onFieldClick, onFieldCommit, onFieldCancel }: PageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
@@ -646,13 +761,112 @@ function PageView({ doc, index, size, width, items, sel, placing, onPlace, onSel
   };
 
   return (
-    <div class="page" data-page={index} ref={ref} style={{ width: `${width}px`, height: `${height}px` }} onClick={click as never} aria-label={`Página ${index + 1}`} role="group">
+    <div class="page" data-page={index} ref={ref} style={{ width: `${width}px`, height: `${height}px`, '--pw': `${width}px` } as never} onClick={click as never} aria-label={`Página ${index + 1}`} role="group">
       <canvas ref={canvas} class="page-canvas" aria-hidden="true" />
       {!visible && <span class="page-num-ph">{index + 1}</span>}
+      {fields.map((f) =>
+        f.id === editingField && f.type === 'text' ? (
+          <FieldInput key={f.id} field={f} pageH={height} onCommit={onFieldCommit} onCancel={onFieldCancel} />
+        ) : (
+          <button
+            key={f.id}
+            type="button"
+            data-field={f.id}
+            class={`fld fld--${f.type}`}
+            style={{ left: `${f.x * 100}%`, top: `${f.y * 100}%`, width: `${f.w * 100}%`, height: `${f.h * 100}%` }}
+            aria-label={f.type === 'signature' ? `${f.label}: toca para firmar` : f.type === 'check' ? 'Casilla: toca para marcar' : `${f.label}: toca para escribir`}
+            title={f.label}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => (e.stopPropagation(), onFieldClick(f))}
+          >
+            {f.type === 'signature' ? (
+              <span class="fld-tag hand">✍ {f.label === 'Firma' ? 'firma aquí' : f.label.replace('Firma · ', 'firma del ').toLowerCase()}</span>
+            ) : f.type === 'text' && f.h * height >= 9 ? (
+              <span class="fld-hint" style={{ fontSize: `${Math.max(7, Math.min(11, f.h * height * 0.58))}px` }}>
+                {f.label}
+              </span>
+            ) : null}
+          </button>
+        ),
+      )}
       {items.map((it) => (
         <PlacedItem key={it.id} item={it} pageW={width} pageH={height} selected={sel === it.id} onSelect={onSelect} onChange={onChange} onBegin={onBegin} onRemove={onRemove} />
       ))}
       <span class="page-label">Pág. {index + 1}</span>
+    </div>
+  );
+}
+
+// ================= Escribir en un campo detectado =================
+function FieldInput({ field, pageH, onCommit, onCancel }: { field: Field; pageH: number; onCommit: (f: Field, v: string, next: boolean) => void; onCancel: () => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
+  const suggestions = useMemo(() => autofillSuggestions(field.kind), [field.kind]);
+  const initial = TODAY_FOR[field.kind]?.() ?? '';
+  useEffect(() => {
+    const el = ref.current!;
+    el.focus({ preventScroll: true });
+    el.select();
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, []);
+  const finish = (next: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    onCommit(field, ref.current?.value ?? '', next);
+  };
+  const numeric = field.kind === 'cedula' || field.kind === 'numero' || field.kind === 'dia';
+  const fontPx = Math.max(16, field.h * pageH * 0.7); // ≥16px evita que iPhone haga zoom
+  return (
+    <div
+      class="fld-edit"
+      style={{
+        // Cerca del borde derecho se ancla a la derecha para no salirse de la página
+        ...(field.x + Math.max(field.w, 0.3) > 0.97 ? { right: `${Math.max(1, (1 - field.x - field.w) * 100)}%` } : { left: `${field.x * 100}%` }),
+        top: `${(field.y + field.h) * 100}%`,
+        minWidth: `${Math.max(field.w * 100, 30)}%`,
+      }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+      <input
+        ref={ref}
+        type="text"
+        defaultValue={initial}
+        placeholder={field.label}
+        aria-label={field.label}
+        inputMode={numeric ? 'numeric' : 'text'}
+        autoComplete={field.kind === 'nombre' ? 'name' : 'off'}
+        enterKeyHint="next"
+        maxLength={200}
+        style={{ fontSize: `${fontPx}px` }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault();
+            finish(true);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            done.current = true;
+            onCancel();
+          }
+        }}
+        onBlur={() => finish(false)}
+      />
+      {suggestions.length > 0 && (
+        <div class="fld-suggest" role="list" aria-label="Sugerencias">
+          {suggestions.map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="listitem"
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => {
+                if (ref.current) ref.current.value = v;
+                finish(true);
+              }}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+      )}
+      <span class="fld-edit-hint">Enter: siguiente campo</span>
     </div>
   );
 }

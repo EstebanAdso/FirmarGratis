@@ -26,7 +26,7 @@ describe('cabeceras de seguridad', () => {
     expect(r.headers['x-content-type-options']).toBe('nosniff');
     expect(r.headers['x-frame-options']).toBe('DENY');
     expect(r.headers['cross-origin-opener-policy']).toBe('same-origin');
-    expect(r.headers['permissions-policy']).toMatch(/camera=\(\)/);
+    expect(r.headers['permissions-policy']).toMatch(/camera=\(self\), microphone=\(\)/);
     expect(r.headers['x-powered-by']).toBeUndefined();
     expect(r.headers.server).toBeUndefined();
   });

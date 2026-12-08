@@ -12,10 +12,11 @@ export default defineConfig({
     ? undefined
     : { command: 'node server/index.mjs', url: 'http://localhost:4401/api/health', env: { PORT: '4401', RATE_MAX: '5000' }, reuseExistingServer: false },
   projects: [
-    { name: 'computador', testIgnore: /iphone\.spec\.mjs/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // Computador con webcam simulada (prueba de escanear con la cámara)
+    { name: 'computador', testIgnore: /iphone\.spec\.mjs/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, permissions: ['camera'], launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },
     { name: 'tablet', testIgnore: /iphone\.spec\.mjs/, use: { ...devices['Desktop Chrome'], viewport: { width: 820, height: 1180 }, hasTouch: true } },
     { name: 'celular', testIgnore: /iphone\.spec\.mjs/, use: { ...devices['Pixel 7'] } },
     // Safari en iPhone (motor WebKit): páginas + flujos de guardar/compartir propios de iOS
-    { name: 'iphone', use: { ...devices['iPhone 15'] }, testMatch: /(iphone|site|install)\.spec\.mjs/ },
+    { name: 'iphone', use: { ...devices['iPhone 15'] }, testMatch: /(iphone|site|install|fields)\.spec\.mjs/ },
   ],
 });

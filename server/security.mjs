@@ -38,7 +38,8 @@ export function cspString(directives) {
 }
 
 export const PERMISSIONS_POLICY =
-  'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=(), browsing-topics=()';
+  // Cámara solo para este sitio (escanear con la webcam); el navegador igual pide permiso a la persona
+  'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()';
 
 /** Cabeceras comunes a todas las respuestas (además de la CSP). */
 export const BASE_HEADERS = {

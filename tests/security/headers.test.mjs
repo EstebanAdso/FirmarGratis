@@ -15,7 +15,7 @@ describe('dist/_headers (Cloudflare Pages)', () => {
     expect(line).toMatch(/object-src 'none'/);
   });
   it('incluye HSTS, anti-clickjacking, nosniff y Permissions-Policy', () => {
-    for (const h of ['Strict-Transport-Security: max-age=63072000', 'X-Frame-Options: DENY', 'X-Content-Type-Options: nosniff', 'Permissions-Policy: camera=()']) expect(file).toContain(h);
+    for (const h of ['Strict-Transport-Security: max-age=63072000', 'X-Frame-Options: DENY', 'X-Content-Type-Options: nosniff', 'Permissions-Policy: camera=(self), microphone=()']) expect(file).toContain(h);
   });
   it('cachea los assets con hash como inmutables y el service worker sin caché', () => {
     expect(file).toMatch(/\/_astro\/\*\n  Cache-Control: public, max-age=31536000, immutable/);

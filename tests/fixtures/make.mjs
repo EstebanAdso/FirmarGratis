@@ -19,6 +19,40 @@ for (let i = 0; i < 2; i++) {
 }
 out('sample.pdf', await pdf.save());
 
+// Poder con rayas «____» (como los documentos hechos en Word)
+{
+  const doc = await PDFDocument.create();
+  const f = await doc.embedFont(StandardFonts.Helvetica);
+  const b = await doc.embedFont(StandardFonts.HelveticaBold);
+  const p = doc.addPage([612, 792]);
+  const t = (s, x, y, font = f, size = 10.5) => p.drawText(s, { x, y, size, font, color: rgb(0, 0, 0) });
+  t('PODER ASAMBLEA EXTRAORDINARIA DE COPROPIETARIOS 2026', 150, 700, b);
+  t('Yo ______________________________ identificado(a) con C.C. # ________________', 90, 600);
+  t('de ______________ en mi calidad de Propietario(a) del LOCAL # __________ del CENTRO', 90, 578);
+  t('COMERCIAL, confiero poder a ______________________________', 90, 556);
+  t('Para constancia se firma a los _______ dias del mes de diciembre de 2026.', 90, 500);
+  t('_____________________________', 90, 400);
+  t('_____________________________', 360, 400);
+  t('Propietario', 90, 384);
+  t('Apoderado', 360, 384);
+  t('C.C. #', 90, 370);
+  t('C.C.#', 360, 370);
+  out('poder.pdf', await doc.save());
+}
+// Formulario PDF real (AcroForm) con campo de texto y de firma
+{
+  const doc = await PDFDocument.create();
+  const p = doc.addPage([612, 792]);
+  const form = doc.getForm();
+  const name = form.createTextField('Nombre completo');
+  name.addToPage(p, { x: 90, y: 650, width: 250, height: 22 });
+  const id = form.createTextField('Cedula');
+  id.addToPage(p, { x: 90, y: 610, width: 180, height: 22 });
+  const ok = form.createCheckBox('Acepto');
+  ok.addToPage(p, { x: 90, y: 570, width: 16, height: 16 });
+  out('formulario.pdf', await doc.save());
+}
+
 // PNG 64x48 gris claro (sin dependencias)
 function png(w, h) {
   const crc = (buf) => { let c, t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } let r = 0xffffffff; for (const b of buf) r = t[(r ^ b) & 255] ^ (r >>> 8); return (r ^ 0xffffffff) >>> 0; };
