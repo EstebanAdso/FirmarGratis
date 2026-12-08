@@ -1,0 +1,17 @@
+{
+  // Configuración para Cloudflare Workers (static assets). Ver docs/CLOUDFLARE.md
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "firmargratis",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /firmar sirve firmar.html; rutas inexistentes muestran nuestra 404.html con estado 404
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Solo /compartir ejecuta el Worker; todo lo demás es estático (no consume invocaciones)
+    "run_worker_first": ["/compartir"]
+  },
+  "observability": { "enabled": true }
+}

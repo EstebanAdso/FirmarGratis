@@ -1,4 +1,6 @@
-# Despliegue y seguridad en producción
+# Despliegue en servidor propio (VPS/Docker) y seguridad
+
+> **¿Quieres la opción gratis y sin servidor?** Usa Cloudflare Pages: ver [CLOUDFLARE.md](CLOUDFLARE.md). Este documento es para cuando necesites un VPS (por ejemplo, para la fase 2).
 
 ## Requisitos
 

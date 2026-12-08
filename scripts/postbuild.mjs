@@ -50,3 +50,20 @@ writeFileSync(
   JSON.stringify({ scripts: [...scriptHashes].sort(), styles: [...styleHashes].sort() }, null, 2),
 );
 console.log(`[postbuild] CSP: ${scriptHashes.size} hashes de script, ${styleHashes.size} de estilo`);
+
+// ---- 3. dist/_headers para hosting estático (Cloudflare Pages / Netlify) ----
+// Mismas cabeceras que el servidor Fastify, con la CSP calculada arriba.
+const { cspDirectives, cspString, BASE_HEADERS } = await import('../server/security.mjs');
+const csp = cspString(cspDirectives({ scripts: [...scriptHashes] }));
+const block = (path, headers) => `${path}\n${Object.entries(headers).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n`;
+const headersFile = [
+  '# Generado por scripts/postbuild.mjs. No editar a mano.',
+  block('/*', { 'Content-Security-Policy': csp, ...BASE_HEADERS }),
+  block('/_astro/*', { 'Cache-Control': 'public, max-age=31536000, immutable' }),
+  block('/pdfjs/*', { 'Cache-Control': 'public, max-age=2592000' }),
+  block('/sw.js', { 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }),
+  block('/manifest.webmanifest', { 'Cache-Control': 'no-cache' }),
+].join('\n');
+if (headersFile.split('\n').some((l) => l.length > 2000)) throw new Error('_headers: línea de más de 2000 caracteres (límite de Cloudflare)');
+writeFileSync(join(dist, '_headers'), headersFile);
+console.log(`[postbuild] _headers: CSP de ${csp.length} caracteres`);

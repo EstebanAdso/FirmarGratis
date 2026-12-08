@@ -9,6 +9,7 @@ import compress from '@fastify/compress';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cspDirectives, PERMISSIONS_POLICY } from './security.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -34,30 +35,7 @@ function htmlRoutes(dist) {
 }
 
 export function buildCsp(hashes) {
-  return {
-    useDefaults: false,
-    directives: {
-      defaultSrc: ["'self'"],
-      // Sin 'unsafe-inline' ni 'unsafe-eval': solo archivos propios + hashes exactos de los scripts en línea.
-      // 'wasm-unsafe-eval' lo necesita pdf.js para decodificar imágenes JPEG2000/JBIG2.
-      scriptSrc: ["'self'", "'wasm-unsafe-eval'", ...hashes.scripts],
-      // La conversión de Word inyecta <style>; el riesgo de CSS en línea es bajo y no ejecuta código.
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", 'data:', 'blob:'],
-      fontSrc: ["'self'", 'data:'],
-      connectSrc: ["'self'", 'data:', 'blob:'],
-      workerSrc: ["'self'", 'blob:'],
-      manifestSrc: ["'self'"],
-      mediaSrc: ["'self'", 'blob:'],
-      objectSrc: ["'none'"],
-      baseUri: ["'none'"],
-      formAction: ["'self'"],
-      frameSrc: ["'none'"],
-      frameAncestors: ["'none'"],
-      upgradeInsecureRequests: [],
-      reportUri: ['/api/csp-report'],
-    },
-  };
+  return { useDefaults: false, directives: cspDirectives(hashes, { reportUri: '/api/csp-report' }) };
 }
 
 export async function buildApp(opts = {}) {
@@ -121,7 +99,7 @@ export async function buildApp(opts = {}) {
     hidePoweredBy: true,
   });
   app.addHook('onSend', async (_req, reply) => {
-    reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=(), browsing-topics=()');
+    reply.header('Permissions-Policy', PERMISSIONS_POLICY);
   });
 
   await app.register(compress, { global: true, threshold: 1024, encodings: ['br', 'gzip'] });

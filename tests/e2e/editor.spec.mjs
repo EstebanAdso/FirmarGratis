@@ -2,11 +2,13 @@ import { test, expect } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { ready } from './helpers.mjs';
 
 const fx = (n) => fileURLToPath(new URL(`../fixtures/${n}`, import.meta.url));
 
 async function openFile(page, name) {
   await page.goto('/firmar');
+  await ready(page);
   await page.locator('#fg-file').setInputFiles(fx(name));
 }
 

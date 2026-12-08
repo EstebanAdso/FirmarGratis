@@ -2,6 +2,10 @@
 
 Firma PDF, Word e imágenes **gratis**, desde el celular o el computador, **sin subir nada**: todo el proceso ocurre en el navegador.
 
+## Publicar gratis
+
+El sitio es estático: se publica gratis en **Cloudflare (Workers o Pages)**, que publica solo con cada push a `main`. Guía paso a paso en [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md).
+
 ## Empezar
 
 ```bash
@@ -14,7 +18,7 @@ npm start            # servidor de producción (Fastify)
 ## Pruebas
 
 ```bash
-npm test             # unitarias + seguridad del servidor (Vitest): 26 pruebas
+npm test             # unitarias + seguridad (servidor y _headers) con Vitest: 31 pruebas
 npm run test:e2e     # navegador real en celular, tablet y computador (Playwright): 87 pruebas
 npm run test:perf    # Lighthouse móvil + prueba de carga (autocannon) → docs/perf-results.json
 npm run test:all     # todo lo anterior, sin el de rendimiento
@@ -26,8 +30,8 @@ Requisito previo de las pruebas e2e: `npx playwright install chromium`.
 
 **Pruebas automáticas**
 
-- Unitarias y de seguridad: 26/26.
-- E2E: 87/87 en 3 tamaños de pantalla.
+- Unitarias y de seguridad: 31/31.
+- E2E: 87/87 en 3 tamaños de pantalla, contra el servidor Fastify y contra el emulador de Cloudflare Pages.
 - `astro check`: 0 errores.
 - `npm audit --omit=dev`: 0 vulnerabilidades.
 
@@ -53,7 +57,9 @@ src/
   components/     Header (3 menús según pantalla), footer, FAQ, vistas de landing/artículo
   data/           Contenido SEO, FAQ, herramientas, íconos
   styles/         Tokens y estilos globales
-server/           Fastify: estáticos + CSP por hashes + rate limit + cabeceras
+server/           Fastify (VPS/Docker) + security.mjs: política de cabeceras compartida con _headers
+worker/           Cloudflare Worker (wrangler.jsonc): /compartir; el resto son archivos estáticos
+functions/        Equivalente para Cloudflare Pages
 scripts/          postbuild (CSP, service worker), copiar pdf.js, íconos, capturas, rendimiento
 tests/            unit/, security/, e2e/, fixtures/
 docs/             INVESTIGACION.md, DESPLIEGUE.md, capturas, resultados de rendimiento
@@ -64,7 +70,8 @@ DESIGN.md         Sistema visual
 ## Documentos
 
 - [Investigación: stack, funciones, SEO, diseño y legal](docs/INVESTIGACION.md)
-- [Despliegue y seguridad](docs/DESPLIEGUE.md)
+- [Publicar gratis en Cloudflare Pages](docs/CLOUDFLARE.md) (recomendado)
+- [Despliegue en servidor propio / Docker y seguridad](docs/DESPLIEGUE.md)
 
 ## Pendientes antes del lanzamiento
 
