@@ -1,0 +1,64 @@
+---
+// Documento de ejemplo (sintético) que se firma solo: el momento principal de la portada.
+---
+<figure class="signed-sheet" aria-label="Ejemplo: un contrato que se firma con tinta azul">
+  <div class="ss-tape" aria-hidden="true"></div>
+  <div class="ss-paper">
+    <div class="ss-head">
+      <span class="ss-kicker">Ejemplo</span>
+      <strong>Contrato de arrendamiento</strong>
+    </div>
+    <div class="ss-lines" aria-hidden="true">
+      <i style="width:92%"></i><i style="width:84%"></i><i style="width:88%"></i><i style="width:61%"></i>
+      <i style="width:90%"></i><i style="width:78%"></i><i style="width:46%"></i>
+    </div>
+    <div class="ss-sign">
+      <svg class="ss-ink" viewBox="0 0 300 110" aria-hidden="true">
+        <path pathLength="1" d="M14 78c22-6 30-58 52-58 17 0 1 52 19 52 12 0 15-24 28-24 10 0 9 16 22 16 15 0 21-34 39-34 11 0 7 26 20 26 10 0 15-10 25-13 11-3 19 4 33 0" />
+        <path pathLength="1" class="ss-ink2" d="M40 92c40-6 120-10 210-6" />
+      </svg>
+      <div class="ss-line"></div>
+      <span class="ss-caption">Firma del arrendatario</span>
+      <span class="ss-date">08/12/2026</span>
+    </div>
+  </div>
+  <p class="ss-note hand" aria-hidden="true">
+    <svg viewBox="0 0 70 50"><path d="M4 6c20 2 44 14 52 36M47 36l9 8 5-11" /></svg>
+    tu firma, en segundos
+  </p>
+  <figcaption class="sr-only">Documento de ejemplo con una firma manuscrita en tinta azul.</figcaption>
+</figure>
+
+<style>
+  .signed-sheet { position: relative; margin: 0; width: min(100%, 460px); justify-self: center; }
+  .ss-paper {
+    position: relative; background: #fff; border-radius: 3px; padding: 32px 30px 28px;
+    box-shadow: 0 1px 2px rgb(20 33 61 / .1), 0 28px 60px -24px rgb(20 33 61 / .45);
+    transform: rotate(1.6deg);
+    animation: settle 1s var(--ease-out) both;
+  }
+  @keyframes settle { from { transform: rotate(5deg) translateY(24px); opacity: 0; } }
+  .ss-tape {
+    position: absolute; z-index: 2; top: -14px; left: 50%; width: 120px; height: 30px; translate: -50% 0; rotate: -3deg;
+    background: color-mix(in srgb, var(--hl) 70%, transparent); mix-blend-mode: multiply;
+    clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 94%);
+  }
+  .ss-head { display: grid; gap: 2px; margin-bottom: 18px; color: #14213d; }
+  .ss-head strong { font: 760 1.35rem/1.1 var(--f-display); letter-spacing: -0.02em; }
+  .ss-kicker { font: 700 .72rem var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: #8a97ae; }
+  .ss-lines { display: grid; gap: 11px; margin-bottom: 26px; }
+  .ss-lines i { display: block; height: 7px; border-radius: 4px; background: #e6ecf5; }
+  .ss-sign { position: relative; padding-top: 70px; }
+  .ss-ink { position: absolute; left: -6px; top: -4px; width: 82%; overflow: visible; }
+  .ss-ink path { fill: none; stroke: #1d3fc4; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink 2.2s .7s cubic-bezier(.55,.1,.3,1) forwards; }
+  .ss-ink .ss-ink2 { stroke-width: 2.4; animation-delay: 2.7s; animation-duration: .6s; }
+  @keyframes ink { to { stroke-dashoffset: 0; } }
+  .ss-line { border-bottom: 1.5px solid #14213d; width: 72%; }
+  .ss-caption { display: block; font-size: .8rem; color: #45526b; margin-top: 6px; font-weight: 600; }
+  .ss-date { position: absolute; right: 0; bottom: 22px; font: 600 1rem Helvetica, Arial, sans-serif; color: #14213d; }
+  .ss-note { position: absolute; right: -8px; bottom: -58px; display: flex; align-items: flex-end; gap: 4px; font-size: 1.6rem; margin: 0; transform: rotate(-4deg); }
+  .ss-note svg { width: 56px; fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linecap: round; transform: scaleY(-1) rotate(10deg); }
+  @media (prefers-reduced-motion: reduce) { .ss-ink path { stroke-dashoffset: 0; animation: none; } .ss-paper { animation: none; } }
+  @media (max-width: 639px) { .ss-paper { padding: 24px 20px; } .ss-note { right: 0; bottom: -54px; font-size: 1.4rem; } }
+</style>

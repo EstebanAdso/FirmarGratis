@@ -1,0 +1,7 @@
+---
+// Convierte "texto *resaltado*" en HTML seguro con el trazo de resaltador.
+interface Props { text: string }
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const html = esc(Astro.props.text).replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
+---
+<Fragment set:html={html} />

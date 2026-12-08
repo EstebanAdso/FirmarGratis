@@ -1,0 +1,57 @@
+{
+  "name": "firmargratis",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Firma documentos PDF, Word e imágenes gratis, 100% en tu dispositivo.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "preview": "node server/index.mjs",
+    "start": "node server/index.mjs",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:security": "vitest run tests/security",
+    "test:perf": "node scripts/perf.mjs",
+    "predev": "node scripts/copy-pdfjs.mjs",
+    "prebuild": "node scripts/copy-pdfjs.mjs",
+    "test:all": "npm run build && vitest run && playwright test",
+    "assets": "node scripts/gen-assets.mjs",
+    "screens": "node scripts/screens.mjs"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@fastify/compress": "^9.3.1",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/dancing-script": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/homemade-apple": "^5.3.1",
+    "@fontsource/satisfy": "^5.3.1",
+    "docx-preview": "^0.4.1",
+    "fastify": "^5.12.8",
+    "html2canvas-pro": "^2.5.0",
+    "pdfjs-dist": "^6.5.438",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/preact": "^6.0.6",
+    "@astrojs/sitemap": "^3.7.7",
+    "@playwright/test": "^1.65.2",
+    "astro": "^7.3.8",
+    "autocannon": "^9.0.0",
+    "jszip": "^3.10.2",
+    "lighthouse": "^12.8.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

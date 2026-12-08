@@ -1,0 +1,10 @@
+---
+import LandingView from '../../components/LandingView.astro';
+import { TOOL_PAGES } from '../../data/toolpages';
+import type { Landing } from '../../data/landings';
+export function getStaticPaths() {
+  return TOOL_PAGES.map((page) => ({ params: { tool: page.slug.split('/')[1] }, props: { page } }));
+}
+const { page } = Astro.props as { page: Landing };
+---
+<LandingView page={page} crumbs={[{ name: 'Herramientas', href: '/herramientas' }]} />

@@ -1,0 +1,36 @@
+---
+import Logo from './Logo.astro';
+import { TOOLS, LEGAL_PAGES } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/" style="color:#fff"><Logo /><span>Firmar<b style="color:var(--hl)">Gratis</b></span></a>
+        <p style="margin-top:16px;max-width:36ch;color:#c9d3e8">Firma documentos gratis desde cualquier celular o computador. Tus archivos nunca salen de tu dispositivo.</p>
+      </div>
+      <div>
+        <h3>Firmar</h3>
+        <ul>{TOOLS.filter((t) => t.group === 'firmar').map((t) => <li><a href={t.href}>{t.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <h3>Herramientas</h3>
+        <ul>{TOOLS.filter((t) => t.group === 'pdf').map((t) => <li><a href={t.href}>{t.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <h3>Aprende</h3>
+        <ul>
+          {LEGAL_PAGES.map((p) => <li><a href={p.href}>{p.name}</a></li>)}
+          <li><a href="/firmar-pdf-en-celular">Firmar desde el celular</a></li>
+          <li><a href="/privacidad">Privacidad</a></li>
+          <li><a href="/terminos">Términos de uso</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>© {year} FirmarGratis · firmargratis.com</span>
+      <span>Firma electrónica simple. No es firma digital certificada ni asesoría legal.</span>
+    </div>
+  </div>
+</footer>

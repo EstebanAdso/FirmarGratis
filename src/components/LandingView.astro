@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Highlight from './Highlight.astro';
+import Faq from './Faq.astro';
+import DropZone from '../app/DropZone';
+import CreateSignature from '../app/CreateSignature';
+import Tools from '../app/Tools';
+import type { Landing } from '../data/landings';
+import { TOOLS, SITE } from '../data/site';
+
+interface Props { page: Landing; crumbs?: { name: string; href: string }[] }
+const { page, crumbs = [] } = Astro.props;
+const url = `${SITE.url}/${page.slug}`;
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, inLanguage: 'es',
+    step: page.steps.map(([n, t]) => ({ '@type': 'HowToStep', name: n, text: t })),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Inicio', href: '/' }, ...crumbs, { name: page.h1.replace(/\*/g, ''), href: `/${page.slug}` }].map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.name, item: `${SITE.url}${c.href === '/' ? '' : c.href}`,
+    })),
+  },
+  { '@context': 'https://schema.org', '@type': 'WebPage', url, name: page.title, inLanguage: 'es', isAccessibleForFree: true },
+];
+if (page.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: page.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+const related = page.related.map((r) => TOOLS.find((t) => t.href === r)).filter(Boolean);
+const toolMode = ['merge', 'images', 'scan', 'word', 'organize'].includes(page.island) ? (page.island as 'merge') : null;
+---
+<Base title={page.title} description={page.description} jsonLd={jsonLd}>
+  <section class="lp-hero grid-paper margin-line">
+    <div class="wrap lp-grid">
+      <div class="lp-copy">
+        <nav class="crumbs" aria-label="Ruta">
+          <a href="/">Inicio</a>{crumbs.map((c) => <> / <a href={c.href}>{c.name}</a></>)}
+        </nav>
+        <h1><Highlight text={page.h1} /></h1>
+        <p class="lp-lead">{page.lead}</p>
+        <ol class="lp-steps">
+          {page.steps.map(([n, t], i) => <li><b>{i + 1}</b><span><strong>{n}.</strong> {t}</span></li>)}
+        </ol>
+      </div>
+      <div class="lp-app">
+        {page.island === 'drop' && <DropZone client:load hint={page.hint} />}
+        {page.island === 'create' && <div class="app-card"><CreateSignature client:load /></div>}
+        {toolMode && <div class="app-card"><Tools client:load mode={toolMode} /></div>}
+        <p class="lp-privacy"><Icon name="lock" size={18} /> Procesado en tu dispositivo. Nada se sube a internet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap lp-body">
+    <div class="prose">
+      {page.body.map((p) => <p>{p}</p>)}
+    </div>
+    {related.length > 0 && (
+      <aside class="lp-related" aria-label="Herramientas relacionadas">
+        <h2>También te puede servir</h2>
+        <div class="chips">{related.map((t) => <a class="chip" href={t!.href}><Icon name={t!.icon} size={18} /> {t!.name}</a>)}</div>
+      </aside>
+    )}
+  </section>
+
+  {page.faq.length > 0 && <Faq items={page.faq} />}
+</Base>
+
+<style>
+  .lp-hero { padding: 40px 0 72px; }
+  .lp-grid { display: grid; gap: 40px 56px; align-items: start; padding-left: clamp(24px, 6vw, 72px); }
+  @media (min-width: 1024px) { .lp-grid { grid-template-columns: 1fr 1fr; padding-top: 24px; } }
+  .crumbs { font-size: .88rem; color: var(--ink-soft); margin-bottom: 18px; font-weight: 600; }
+  .crumbs a { color: var(--ink-soft); }
+  .lp-copy h1 { font-size: clamp(2.3rem, 5.4vw, 4.3rem); max-width: 14ch; }
+  .lp-lead { font-size: 1.18rem; color: var(--ink-soft); max-width: 46ch; }
+  .lp-steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; max-width: 52ch; }
+  .lp-steps li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+  .lp-steps b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pen); color: #fff; font: 800 1rem var(--f-display); }
+  .lp-app { display: grid; gap: 12px; }
+  .app-card { background: var(--paper); border-radius: var(--r-lg); padding: clamp(16px, 3vw, 28px); box-shadow: var(--shadow-paper); }
+  .lp-privacy { display: flex; gap: 8px; align-items: center; font-weight: 650; color: var(--success); font-size: .92rem; margin: 0; }
+  .lp-body { padding: 72px 0 0; display: grid; gap: 40px; }
+  .lp-body .prose p { font-size: 1.1rem; }
+  .lp-related h2 { font-size: 1.3rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>

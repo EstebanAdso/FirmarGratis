@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+---
+<section class="install" aria-labelledby="install-title">
+  <div class="wrap install-grid">
+    <div>
+      <h2 id="install-title">Tenla en tu celular como una app</h2>
+      <p class="lead">Pesa casi nada, abre al instante y funciona sin internet. Sin tienda de aplicaciones y sin permisos raros.</p>
+      <button class="btn btn--hl" type="button" data-install hidden><Icon name="download" /> Instalar FirmarGratis</button>
+      <p class="installed" data-installed hidden><Icon name="check" /> Ya la tienes instalada.</p>
+    </div>
+    <ol class="how">
+      <li><strong>Android (Chrome):</strong> toca el menú <span aria-label="tres puntos">⋮</span> y elige <em>«Instalar aplicación»</em> o <em>«Agregar a la pantalla principal»</em>.</li>
+      <li><strong>iPhone (Safari):</strong> toca <em>Compartir</em> <span aria-hidden="true">⬆︎</span> y luego <em>«Agregar a inicio»</em>.</li>
+      <li><strong>Computador (Chrome o Edge):</strong> haz clic en el ícono de instalar en la barra de direcciones.</li>
+    </ol>
+  </div>
+</section>
+<style>
+  .install { background: var(--mint); color: #fff; padding: 88px 0; position: relative; overflow: hidden; }
+  .install::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgb(255 255 255 / .09) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .09) 1px, transparent 1px); background-size: 24px 24px; pointer-events: none; }
+  .install-grid { position: relative; display: grid; gap: 40px; align-items: center; }
+  .install h2 { color: #fff; }
+  .lead { font-size: 1.15rem; max-width: 44ch; color: rgb(255 255 255 / .92); }
+  .how { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+  .how li { counter-increment: s; position: relative; padding: 16px 18px 16px 60px; border-radius: var(--r-md); background: rgb(0 0 0 / .14); line-height: 1.5; }
+  .how li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--mint-deep); display: grid; place-items: center; font: 800 1rem var(--f-display); }
+  .how em { font-style: normal; font-weight: 700; }
+  .installed { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+  @media (min-width: 900px) { .install-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>
+  let deferred: any = null;
+  const btn = document.querySelector<HTMLButtonElement>('[data-install]');
+  const done = document.querySelector<HTMLElement>('[data-installed]');
+  if (matchMedia('(display-mode: standalone)').matches && done) done.hidden = false;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    if (btn) btn.hidden = false;
+  });
+  btn?.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice;
+    deferred = null;
+    btn.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { if (btn) btn.hidden = true; if (done) done.hidden = false; });
+</script>

@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Página no encontrada" noindex>
+  <section class="grid-paper margin-line nf">
+    <div class="wrap nf-in">
+      <p class="hand big">uy… esta hoja está en blanco</p>
+      <h1>No encontramos esta página</h1>
+      <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+      <a class="btn" href="/firmar"><Icon name="sign" /> Ir a firmar</a>
+      <a class="btn btn--ghost" href="/">Volver al inicio</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { padding: 80px 0 120px; min-height: 60vh; }
+  .nf-in { padding-left: clamp(24px, 6vw, 72px); display: grid; gap: 12px; justify-items: start; }
+  .big { font-size: 2rem; margin: 0; }
+</style>

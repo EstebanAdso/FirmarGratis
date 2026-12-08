@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Editor from '../app/Editor';
+---
+<Base
+  title="Firmar documento online gratis"
+  description="Abre tu PDF, Word o foto, agrega tu firma, iniciales, fecha o texto y descarga el PDF firmado. Gratis, sin registro y sin subir tu archivo."
+  bare
+  app
+>
+  <Editor client:load />
+  <noscript><p class="wrap" style="padding:40px 0">Para firmar documentos necesitas activar JavaScript. Todo el proceso ocurre en tu navegador.</p></noscript>
+</Base>

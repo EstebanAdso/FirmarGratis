@@ -1,0 +1,299 @@
+---
+/*
+THESIS: Firmar es algo que aprendiste en un cuaderno cuadriculado con un bolígrafo azul; la página ES esa hoja. Rechaza el héroe SaaS genérico (degradado azul + captura de pantalla + tarjetas iguales).
+OWN-WORLD: cuadrícula azul tenue de 24px, una línea de margen roja, tinta de bolígrafo azul (#1D3FC4) para acciones y firmas, resaltador amarillo para lo que importa, forros sólidos cobalto y menta a sangre. Bricolage Grotesque + Figtree + Caveat para notas al margen.
+STORY: el visitante entiende en una línea que firma gratis y sin subir nada; ve un contrato firmándose; suelta su archivo ahí mismo.
+FIRST VIEWPORT: izquierda, titular enorme con «gratis» resaltado y zona de soltar como acción primaria; derecha, un contrato con cinta adhesiva que se firma solo en tinta azul. En celular: titular → zona de soltar → contrato.
+FORM: hoja de cuaderno cuadriculado (4.º de mi lista), escenificada como "la página es tu cuaderno". Seed c296c32e.
+*/
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import SignedSheet from '../components/SignedSheet.astro';
+import Faq from '../components/Faq.astro';
+import InstallApp from '../components/InstallApp.astro';
+import DropZone from '../app/DropZone';
+import { HOME_FAQ } from '../data/faq';
+import { TOOLS, SITE } from '../data/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'FirmarGratis',
+    url: SITE.url,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Android, iOS, Windows, macOS, Linux',
+    browserRequirements: 'Requiere JavaScript',
+    inLanguage: 'es',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: SITE.description,
+    featureList: ['Firmar PDF', 'Firmar Word', 'Firmar imágenes', 'Crear firma', 'Unir PDF', 'Imagen a PDF', 'Escanear documentos', 'Funciona sin conexión'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'Cómo firmar un documento gratis',
+    step: [
+      { '@type': 'HowToStep', name: 'Abre tu documento', text: 'Elige tu PDF, Word o foto. Se abre en tu dispositivo, sin subirse.' },
+      { '@type': 'HowToStep', name: 'Pon tu firma', text: 'Dibújala con el dedo, escríbela o usa una foto de tu firma en papel. Colócala donde quieras.' },
+      { '@type': 'HowToStep', name: 'Descarga y envía', text: 'Descarga el PDF firmado o compártelo por WhatsApp o correo.' },
+    ],
+  },
+];
+---
+<Base
+  title="Firmar documentos gratis online: PDF, Word y fotos | FirmarGratis"
+  description="Firma PDF, Word e imágenes gratis desde tu celular o computador. Sin registro, sin marca de agua y sin subir tus documentos: todo pasa en tu dispositivo."
+  jsonLd={jsonLd}
+>
+  <!-- ============ HÉROE: la hoja de cuaderno ============ -->
+  <section class="hero grid-paper margin-line">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-note hand">sin imprimir · sin escanear · sin pagar</p>
+        <h1>Firma tus documentos <span class="hl">gratis</span>, desde tu celular.</h1>
+        <p class="hero-lead">
+          PDF, Word o una foto. Pones tu firma, la acomodas y descargas el documento firmado.
+          <strong>Tu archivo nunca sale de tu dispositivo.</strong>
+        </p>
+        <div class="hero-drop">
+          <DropZone client:load />
+        </div>
+        <ul class="hero-trust">
+          <li><Icon name="shield" size={20} /> Sin registro</li>
+          <li><Icon name="check" size={20} /> Sin marca de agua</li>
+          <li><Icon name="wifiOff" size={20} /> Funciona sin internet</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <SignedSheet />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CÓMO FUNCIONA ============ -->
+  <section class="steps" aria-labelledby="steps-title">
+    <div class="wrap">
+      <h2 id="steps-title">Tres pasos. <span class="hand steps-aside">ni uno más.</span></h2>
+      <ol class="steps-list">
+        <li>
+          <span class="step-n" aria-hidden="true">1</span>
+          <div>
+            <h3>Abre tu documento</h3>
+            <p>El que te llegó por WhatsApp o correo: PDF, Word (.docx), JPG o PNG. Se abre aquí mismo.</p>
+          </div>
+          <svg class="step-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="30" y="8" width="56" height="74" rx="3"/><path d="M40 24h36M40 34h36M40 44h24"/><path class="ac" d="M96 52v-30m0 0-9 9m9-9 9 9"/></svg>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">2</span>
+          <div>
+            <h3>Pon tu firma</h3>
+            <p>Dibújala con el dedo, escríbela con letra bonita o toma foto de tu firma en papel. Arrástrala a su lugar.</p>
+          </div>
+          <svg class="step-art" viewBox="0 0 120 90" aria-hidden="true"><path class="ac" d="M10 62c14-4 18-38 32-38 10 0 1 32 12 32 8 0 9-14 17-14 6 0 6 9 13 9 9 0 12-20 22-20"/><path d="M10 74h100"/></svg>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">3</span>
+          <div>
+            <h3>Descarga y envía</h3>
+            <p>Obtienes un PDF firmado listo para mandar por WhatsApp o correo, directo desde tu celular.</p>
+          </div>
+          <svg class="step-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="8" width="56" height="74" rx="3"/><path d="M32 60c6-2 8-16 14-16 4 0 1 13 6 13 3 0 4-6 8-6"/><path class="ac" d="M88 30h20m0 0-8-8m8 8-8 8"/></svg>
+        </li>
+      </ol>
+      <a class="btn steps-cta" href="/firmar"><Icon name="sign" /> Empezar a firmar</a>
+    </div>
+  </section>
+
+  <!-- ============ FORRO COBALTO: privacidad ============ -->
+  <section class="privacy" aria-labelledby="privacy-title">
+    <div class="wrap privacy-grid">
+      <div>
+        <h2 id="privacy-title">Tu documento no viaja a ningún lado.</h2>
+        <p class="lead">
+          La mayoría de sitios para firmar suben tu archivo a sus servidores. Aquí no: el documento se abre, se firma y se guarda
+          <strong>dentro de tu navegador</strong>. Nadie más lo ve. Ni siquiera nosotros.
+        </p>
+        <p class="proof hand">¿no nos crees? carga la página, pon tu celular en modo avión y firma igual ✈︎</p>
+      </div>
+      <div class="flow" aria-hidden="true">
+        <div class="flow-device">
+          <Icon name="phone" size={56} />
+          <span>Tu celular</span>
+          <small>abre · firma · guarda</small>
+        </div>
+        <div class="flow-cut"><span></span><Icon name="close" size={30} /><span></span></div>
+        <div class="flow-cloud">
+          <svg viewBox="0 0 64 48"><path d="M18 40h30a12 12 0 0 0 1-24 16 16 0 0 0-31-2A11 11 0 0 0 18 40z"/></svg>
+          <span>Servidores</span>
+          <small>no reciben nada</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUÉ PUEDES HACER ============ -->
+  <section class="can grid-paper margin-line" aria-labelledby="can-title">
+    <div class="wrap can-inner">
+      <h2 id="can-title">Todo lo que cobran otras apps, <span class="hl">aquí es gratis</span>.</h2>
+      <div class="can-cols">
+        <ul class="ticks">
+          <li><strong>Dibuja, escribe o sube tu firma</strong> — incluso desde una foto de tu firma en papel, sin fondo.</li>
+          <li><strong>Guarda tus firmas</strong> en tu dispositivo y úsalas con un toque.</li>
+          <li><strong>Iniciales en todas las páginas</strong> con un solo botón.</li>
+          <li><strong>Fecha, texto y marcas ✓ ✗</strong> para llenar formularios.</li>
+          <li><strong>Zoom y miniaturas</strong> para ubicar la firma justo en la línea.</li>
+        </ul>
+        <ul class="ticks">
+          <li><strong>Firma Word y fotos</strong>, no solo PDF.</li>
+          <li><strong>Hoja de constancia opcional</strong> con fecha, hora y huella SHA-256 del documento.</li>
+          <li><strong>Comparte directo</strong> por WhatsApp o correo desde el celular.</li>
+          <li><strong>Escanea con la cámara</strong>, une PDF, ordena y rota páginas.</li>
+          <li><strong>Funciona en equipos sencillos</strong>: celulares básicos, conexiones lentas, sin instalar nada.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HERRAMIENTAS ============ -->
+  <section class="tools" aria-labelledby="tools-title">
+    <div class="wrap">
+      <h2 id="tools-title">Más herramientas, igual de fáciles</h2>
+      <div class="tool-rows">
+        {TOOLS.map((t) => (
+          <a class="tool-row" href={t.href}>
+            <span class="tool-ico"><Icon name={t.icon} /></span>
+            <span><strong>{t.name}</strong><small>{t.short}</small></span>
+            <Icon name="chevronRight" class="tool-go" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <InstallApp />
+
+  <!-- ============ LEGAL HONESTO ============ -->
+  <section class="legal wrap" aria-labelledby="legal-title">
+    <div class="legal-card grid-paper">
+      <h2 id="legal-title">¿Es válida esta firma?</h2>
+      <p>
+        Es una <strong>firma electrónica simple</strong>. En Colombia, México, España y la Unión Europea la ley no permite negarle validez solo por ser electrónica, y sirve como prueba. Para trámites que exigen <em>firma digital certificada</em> (notarías, algunas entidades públicas) necesitas un certificado de una entidad autorizada.
+      </p>
+      <div class="legal-links">
+        <a class="chip" href="/firma-electronica-colombia">Colombia</a>
+        <a class="chip" href="/firma-electronica-mexico">México</a>
+        <a class="chip" href="/firma-electronica-espana">España</a>
+        <a class="chip" href="/firma-electronica-vs-firma-digital">Electrónica vs. digital</a>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={HOME_FAQ} />
+
+  <section class="final grid-paper margin-line">
+    <div class="wrap final-inner">
+      <h2>¿Tienes un documento esperando tu firma?</h2>
+      <a class="btn btn--big" href="/firmar"><Icon name="sign" /> Firmarlo ahora, gratis</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Héroe */
+  .hero { padding: clamp(32px, 6vw, 72px) 0 clamp(72px, 9vw, 120px); overflow: hidden; }
+  .hero-grid { display: grid; gap: 48px 64px; align-items: center; padding-left: clamp(24px, 6vw, 72px); }
+  .hero-note { font-size: 1.55rem; margin: 0 0 6px; transform: rotate(-1.5deg); transform-origin: left; }
+  .hero h1 { margin-bottom: 20px; max-width: 13ch; }
+  .hero-lead { font-size: clamp(1.08rem, 1.6vw, 1.25rem); max-width: 46ch; color: var(--ink-soft); margin-bottom: 28px; }
+  .hero-lead strong { color: var(--ink); font-weight: 700; }
+  .hero-drop { max-width: 560px; }
+  .hero-trust { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-weight: 650; font-size: .95rem; }
+  .hero-trust li { display: inline-flex; gap: 6px; align-items: center; }
+  .hero-trust svg { color: var(--pen); }
+  .hero-visual { padding-bottom: 56px; }
+  @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.15fr .85fr; } }
+
+  /* Pasos */
+  .steps { padding: 104px 0 96px; }
+  .steps-aside { font-size: .9em; font-weight: 600; color: var(--pen); display: inline-block; transform: rotate(-3deg); }
+  .steps-list { list-style: none; margin: 40px 0 40px; padding: 0; display: grid; gap: 20px; }
+  .steps-list li { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: start; padding: 24px 0; border-top: 2px solid var(--ink); }
+  .step-n { font: 800 3.4rem/0.9 var(--f-display); color: var(--pen); width: 1.2ch; letter-spacing: -0.04em; }
+  .steps-list p { color: var(--ink-soft); margin: 0; max-width: 42ch; }
+  .step-art { grid-column: 2; width: 120px; height: 90px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; margin-top: 8px; }
+  .step-art .ac { stroke: var(--pen); stroke-width: 3; }
+  @media (min-width: 900px) {
+    .steps-list { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .steps-list li { grid-template-columns: 1fr; }
+    .step-art { grid-column: 1; order: -1; margin: 0 0 4px; }
+  }
+
+  /* Privacidad: forro cobalto */
+  .privacy { background: var(--pen); color: #fff; padding: 104px 0; position: relative; overflow: hidden; }
+  :root:not([data-theme='light']) .privacy { background: #1d3fc4; }
+  .privacy::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgb(255 255 255 / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .08) 1px, transparent 1px); background-size: 24px 24px; }
+  .privacy-grid { position: relative; display: grid; gap: 56px; align-items: center; }
+  .privacy h2 { color: #fff; font-size: clamp(2rem, 4.6vw, 3.6rem); max-width: 14ch; line-height: 1; letter-spacing: -0.03em; }
+  .privacy .lead { font-size: 1.15rem; max-width: 50ch; color: rgb(255 255 255 / .9); }
+  .privacy .lead strong { color: #fff; }
+  .proof { color: var(--hl); font-size: 1.6rem; margin-top: 24px; max-width: 30ch; transform: rotate(-1.5deg); }
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .flow > div { display: grid; justify-items: center; text-align: center; gap: 6px; }
+  .flow-device { background: #fff; color: var(--pen); border-radius: var(--r-lg); padding: 28px 12px; box-shadow: 0 24px 50px -20px rgb(0 0 0 / .5); }
+  .flow-device span { font-weight: 800; color: #14213d; }
+  .flow-device small { color: #45526b; font-weight: 600; }
+  .flow-cloud { opacity: .7; padding: 28px 12px; border: 2px dashed rgb(255 255 255 / .5); border-radius: var(--r-lg); }
+  .flow-cloud svg { width: 64px; fill: none; stroke: #fff; stroke-width: 2.4; }
+  .flow-cloud span { font-weight: 800; }
+  .flow-cloud small { color: rgb(255 255 255 / .9); font-weight: 600; }
+  .flow-cut { display: flex; align-items: center; color: var(--hl); }
+  .flow-cut span { width: 18px; border-top: 3px dashed rgb(255 255 255 / .5); }
+  @media (min-width: 900px) { .privacy-grid { grid-template-columns: 1.1fr .9fr; } .flow-cut span { width: 36px; } }
+
+  /* Qué puedes hacer */
+  .can { padding: 104px 0; }
+  .can-inner { padding-left: clamp(24px, 6vw, 72px); }
+  .can h2 { max-width: 20ch; }
+  .can-cols { display: grid; gap: 0 48px; margin-top: 32px; }
+  @media (min-width: 900px) { .can-cols { grid-template-columns: 1fr 1fr; } }
+  .ticks { list-style: none; margin: 0; padding: 0; }
+  .ticks li { position: relative; padding: 14px 0 14px 44px; line-height: 1.5; border-bottom: 1px solid var(--paper-grid-strong); max-width: 56ch; }
+  .ticks li::before {
+    content: ''; position: absolute; left: 4px; top: 16px; width: 24px; height: 24px;
+    background: var(--pen);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13c3 1 5 4 6 7 3-7 7-12 13-17'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13c3 1 5 4 6 7 3-7 7-12 13-17'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Herramientas */
+  .tools { padding: 96px 0; }
+  .tool-rows { display: grid; gap: 0 32px; margin-top: 28px; border-top: 2px solid var(--ink); }
+  @media (min-width: 720px) { .tool-rows { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .tool-rows { grid-template-columns: 1fr 1fr 1fr; } }
+  .tool-row { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: background-color .2s; }
+  .tool-row:hover { background: var(--pen-wash); color: var(--ink); }
+  .tool-row strong { display: block; font-weight: 750; }
+  .tool-row small { color: var(--ink-soft); font-size: .92rem; }
+  .tool-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--pen-wash); color: var(--pen); }
+  .tool-row:hover .tool-ico { background: var(--pen); color: #fff; }
+  .tool-row :global(.tool-go) { color: var(--ink-soft); transition: transform .2s var(--ease-out); }
+  .tool-row:hover :global(.tool-go) { transform: translateX(4px); color: var(--pen); }
+
+  /* Legal */
+  .legal { padding: 96px 0 0; }
+  .legal-card { border-radius: var(--r-lg); padding: clamp(28px, 5vw, 56px); box-shadow: inset 0 0 0 2px var(--ink); }
+  .legal-card p { max-width: 70ch; font-size: 1.08rem; }
+  .legal-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  .final { padding: 96px 0 112px; text-align: left; }
+  .final-inner { padding-left: clamp(24px, 6vw, 72px); }
+  .final h2 { font-size: clamp(2rem, 5vw, 3.8rem); max-width: 16ch; line-height: 1; letter-spacing: -0.03em; }
+  .btn--big { min-height: 64px; padding: 16px 32px; font-size: 1.15rem; margin-top: 12px; }
+</style>

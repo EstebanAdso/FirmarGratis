@@ -1,0 +1,94 @@
+{
+  "fecha": "2026-12-08T16:46:11.831Z",
+  "lighthouse": {
+    "/": {
+      "rendimiento": 97,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "seo": 100,
+      "FCP": "2.0 s",
+      "LCP": "2.3 s",
+      "TBT": "0 ms",
+      "CLS": "0.036",
+      "pesoTotal": "Total size was 193 KiB",
+      "fallos": [
+        "first-contentful-paint",
+        "render-blocking-resources",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    "/firmar": {
+      "rendimiento": 96,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "seo": 100,
+      "FCP": "2.1 s",
+      "LCP": "2.4 s",
+      "TBT": "0 ms",
+      "CLS": "0.001",
+      "pesoTotal": "Total size was 203 KiB",
+      "fallos": [
+        "first-contentful-paint",
+        "render-blocking-resources",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    "/firmar-pdf": {
+      "rendimiento": 97,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "seo": 100,
+      "FCP": "2.0 s",
+      "LCP": "2.3 s",
+      "TBT": "0 ms",
+      "CLS": "0.002",
+      "pesoTotal": "Total size was 188 KiB",
+      "fallos": [
+        "first-contentful-paint",
+        "render-blocking-resources",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    "/herramientas/unir-pdf": {
+      "rendimiento": 99,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "seo": 100,
+      "FCP": "1.7 s",
+      "LCP": "1.7 s",
+      "TBT": "0 ms",
+      "CLS": "0.001",
+      "pesoTotal": "Total size was 346 KiB",
+      "fallos": [
+        "valid-source-maps",
+        "render-blocking-resources",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    }
+  },
+  "carga": {
+    "capacidad": {
+      "peticionesPorSegundo": 1312,
+      "latenciaP50ms": 73,
+      "latenciaP99ms": 105,
+      "errores": 0,
+      "timeouts": 0,
+      "codigos": {
+        "2xx": 13119,
+        "no2xx": 0
+      }
+    },
+    "ataqueUnaIP": {
+      "total": 89735,
+      "aceptadas2xx": 300,
+      "bloqueadas": 89435,
+      "latenciaP99ms": 8
+    },
+    "saludTrasAtaque": 200
+  }
+}

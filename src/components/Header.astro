@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { TOOLS, LEGAL_PAGES } from '../data/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const cur = (href: string) => (path === href ? 'page' : undefined);
+const signTools = TOOLS.filter((t) => t.group === 'firmar');
+const pdfTools = TOOLS.filter((t) => t.group === 'pdf');
+---
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="FirmarGratis, inicio"><Logo /><span>Firmar<b>Gratis</b></span></a>
+
+    <!-- Computador: todo visible -->
+    <nav class="nav-desktop" aria-label="Principal">
+      <details class="dropdown" data-dropdown>
+        <summary>Firmar <Icon name="chevronDown" size={16} /></summary>
+        <div class="dropdown-panel">
+          {signTools.map((t) => (
+            <a href={t.href} aria-current={cur(t.href)}><span><Icon name={t.icon} /></span><strong>{t.name}</strong><small>{t.short}</small></a>
+          ))}
+        </div>
+      </details>
+      <details class="dropdown" data-dropdown>
+        <summary>Herramientas PDF <Icon name="chevronDown" size={16} /></summary>
+        <div class="dropdown-panel">
+          {pdfTools.map((t) => (
+            <a href={t.href} aria-current={cur(t.href)}><span><Icon name={t.icon} /></span><strong>{t.name}</strong><small>{t.short}</small></a>
+          ))}
+        </div>
+      </details>
+      <a href="/firma-electronica-vs-firma-digital" aria-current={cur('/firma-electronica-vs-firma-digital')}>¿Es válida?</a>
+      <a href="/privacidad" aria-current={cur('/privacidad')}>Privacidad</a>
+      <a class="btn btn--sm" href="/firmar"><Icon name="sign" /> Firmar ahora</a>
+    </nav>
+
+    <!-- Tablet: botón principal + menú lateral -->
+    <div class="nav-compact">
+      <a class="btn btn--sm" href="/firmar"><Icon name="sign" /> Firmar ahora</a>
+      <button class="btn btn--ghost btn--icon menu-btn" type="button" data-open-menu aria-haspopup="dialog" aria-controls="menu-sheet" aria-label="Abrir menú"><Icon name="menu" /></button>
+    </div>
+
+    <!-- Celular: sólo la acción principal; el resto va abajo -->
+    <a class="btn btn--sm mobile-sign" href="/firmar">Firmar</a>
+  </div>
+</header>
+
+<dialog class="menu-sheet" id="menu-sheet" aria-label="Menú">
+  <header>
+    <h2>Menú</h2>
+    <button class="btn btn--ghost btn--icon" type="button" data-close-menu aria-label="Cerrar menú"><Icon name="close" /></button>
+  </header>
+  <nav aria-label="Menú completo">
+    <div class="menu-group">Firmar</div>
+    {signTools.map((t) => <a href={t.href}><Icon name={t.icon} />{t.name}</a>)}
+    <div class="menu-group">Herramientas PDF</div>
+    {pdfTools.map((t) => <a href={t.href}><Icon name={t.icon} />{t.name}</a>)}
+    <div class="menu-group">Ayuda</div>
+    {LEGAL_PAGES.map((p) => <a href={p.href}><Icon name="info" />{p.name}</a>)}
+    <a href="/privacidad"><Icon name="lock" />Privacidad</a>
+  </nav>
+</dialog>
+
+<nav class="bottom-nav" aria-label="Navegación rápida">
+  <a href="/" aria-current={cur('/')}><Icon name="home" />Inicio</a>
+  <a href="/firmar" class="primary" aria-current={cur('/firmar')}><span class="ico"><Icon name="sign" /></span><span style="color:var(--pen)">Firmar</span></a>
+  <a href="/herramientas" aria-current={cur('/herramientas')}><Icon name="grid" />Herramientas</a>
+  <a href="/crear-firma" aria-current={cur('/crear-firma')}><Icon name="pen" />Mi firma</a>
+</nav>
+
+<script>
+  const sheet = document.getElementById('menu-sheet') as HTMLDialogElement | null;
+  document.querySelector('[data-open-menu]')?.addEventListener('click', () => sheet?.showModal());
+  document.querySelector('[data-close-menu]')?.addEventListener('click', () => sheet?.close());
+  sheet?.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+  // Cerrar desplegables al hacer clic fuera o al abrir otro
+  const dds = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-dropdown]'));
+  dds.forEach((d) => d.addEventListener('toggle', () => { if (d.open) dds.forEach((o) => o !== d && (o.open = false)); }));
+  document.addEventListener('click', (e) => { dds.forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((d) => (d.open = false)); });
+</script>

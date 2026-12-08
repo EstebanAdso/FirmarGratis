@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    environment:
+      TRUST_PROXY: "1"   # un proxy delante (Caddy/Cloudflare Tunnel)
+      RATE_MAX: "300"
+    ports: ["127.0.0.1:4321:4321"]  # solo accesible a través del proxy

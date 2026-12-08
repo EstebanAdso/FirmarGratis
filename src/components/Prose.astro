@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+interface Props { title: string; description: string; h1: string; updated: string }
+const { title, description, h1, updated } = Astro.props;
+---
+<Base title={title} description={description}>
+  <article class="wrap pr">
+    <h1>{h1}</h1>
+    <p class="upd">Última actualización: {updated}</p>
+    <div class="prose"><slot /></div>
+  </article>
+</Base>
+<style>
+  .pr { padding: 48px 0 96px; }
+  .pr h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  .upd { color: var(--ink-soft); font-size: .92rem; }
+</style>

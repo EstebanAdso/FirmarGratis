@@ -1,0 +1,15 @@
+---
+import LandingView from '../components/LandingView.astro';
+import ArticleView from '../components/ArticleView.astro';
+import { LANDINGS, ARTICLES, type Landing, type Article } from '../data/landings';
+
+export function getStaticPaths() {
+  return [
+    ...LANDINGS.map((page) => ({ params: { slug: page.slug }, props: { landing: page } })),
+    ...ARTICLES.map((page) => ({ params: { slug: page.slug }, props: { article: page } })),
+  ];
+}
+const { landing, article } = Astro.props as { landing?: Landing; article?: Article };
+---
+{landing && <LandingView page={landing} />}
+{article && <ArticleView page={article} />}

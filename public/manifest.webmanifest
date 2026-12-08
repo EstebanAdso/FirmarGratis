@@ -1,0 +1,36 @@
+{
+  "name": "FirmarGratis — Firma documentos gratis",
+  "short_name": "FirmarGratis",
+  "description": "Firma PDF, Word e imágenes gratis, sin subir nada. Funciona sin conexión.",
+  "id": "/",
+  "start_url": "/firmar?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "lang": "es",
+  "dir": "ltr",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1D3FC4",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Firmar documento", "url": "/firmar", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Escanear documento", "url": "/herramientas/escanear-documento", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Crear mi firma", "url": "/crear-firma", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "share_target": {
+    "action": "/compartir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "file", "accept": ["application/pdf", "image/*", ".pdf", ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"] }] }
+  },
+  "file_handlers": [
+    { "action": "/firmar", "accept": { "application/pdf": [".pdf"] } }
+  ]
+}
