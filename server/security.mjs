@@ -9,12 +9,13 @@ export function cspDirectives(hashes, { reportUri = null } = {}) {
     defaultSrc: ["'self'"],
     // Sin 'unsafe-inline' ni 'unsafe-eval': solo archivos propios + hashes exactos de los scripts en línea.
     // 'wasm-unsafe-eval' lo necesita pdf.js para decodificar imágenes JPEG2000/JBIG2.
-    scriptSrc: ["'self'", "'wasm-unsafe-eval'", ...(hashes?.scripts ?? [])],
+    // static.cloudflareinsights.com: Cloudflare Web Analytics (sin cookies), que Cloudflare inyecta en producción.
+    scriptSrc: ["'self'", "'wasm-unsafe-eval'", 'https://static.cloudflareinsights.com', ...(hashes?.scripts ?? [])],
     // La conversión de Word inyecta <style>; el riesgo de CSS en línea es bajo y no ejecuta código.
     styleSrc: ["'self'", "'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:'],
     fontSrc: ["'self'", 'data:'],
-    connectSrc: ["'self'", 'data:', 'blob:'],
+    connectSrc: ["'self'", 'data:', 'blob:', 'https://cloudflareinsights.com'],
     workerSrc: ["'self'", 'blob:'],
     manifestSrc: ["'self'"],
     mediaSrc: ["'self'", 'blob:'],

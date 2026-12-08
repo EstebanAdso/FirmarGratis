@@ -51,16 +51,29 @@ const toolMode = ['merge', 'images', 'scan', 'word', 'organize'].includes(page.i
     </div>
   </section>
 
-  <section class="wrap lp-body">
-    <div class="prose">
-      {page.body.map((p) => <p>{p}</p>)}
+  <section class="lp-body">
+    <div class="wrap lp-body-grid">
+      <div class="prose">
+        <h2>Lo que debes saber</h2>
+        {page.body.map((p) => <p>{p}</p>)}
+      </div>
+      {related.length > 0 && (
+        <aside class="lp-related" aria-label="Herramientas relacionadas">
+          <h2>También te puede servir</h2>
+          <ul>
+            {related.map((t) => (
+              <li>
+                <a href={t!.href}>
+                  <span class="rel-ico"><Icon name={t!.icon} size={20} /></span>
+                  <span><strong>{t!.name}</strong><small>{t!.short}</small></span>
+                  <Icon name="chevronRight" size={18} class="rel-go" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </div>
-    {related.length > 0 && (
-      <aside class="lp-related" aria-label="Herramientas relacionadas">
-        <h2>También te puede servir</h2>
-        <div class="chips">{related.map((t) => <a class="chip" href={t!.href}><Icon name={t!.icon} size={18} /> {t!.name}</a>)}</div>
-      </aside>
-    )}
   </section>
 
   {page.faq.length > 0 && <Faq items={page.faq} />}
@@ -69,7 +82,13 @@ const toolMode = ['merge', 'images', 'scan', 'word', 'organize'].includes(page.i
 <style>
   .lp-hero { padding: 40px 0 72px; }
   .lp-grid { display: grid; gap: 40px 56px; align-items: start; padding-left: clamp(24px, 6vw, 72px); }
-  @media (min-width: 1024px) { .lp-grid { grid-template-columns: 1fr 1fr; padding-top: 24px; } }
+  @media (min-width: 1024px) {
+    .lp-hero { padding: 56px 0 96px; }
+    /* La herramienta queda centrada frente al título, no pegada arriba */
+    .lp-grid { grid-template-columns: 1.05fr 0.95fr; align-items: center; min-height: calc(100dvh - var(--header-h) - 152px); }
+    .lp-app :global(.dropzone) { min-height: 360px; align-content: center; }
+    .app-card { min-height: 360px; display: grid; align-content: center; }
+  }
   .crumbs { font-size: .88rem; color: var(--ink-soft); margin-bottom: 18px; font-weight: 600; }
   .crumbs a { color: var(--ink-soft); }
   .lp-copy h1 { font-size: clamp(2.3rem, 5.4vw, 4.3rem); max-width: 14ch; }
@@ -78,10 +97,35 @@ const toolMode = ['merge', 'images', 'scan', 'word', 'organize'].includes(page.i
   .lp-steps li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
   .lp-steps b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pen); color: var(--on-pen, #fff); font: 800 1rem var(--f-display); }
   .lp-app { display: grid; gap: 12px; }
+  /* Selector de archivos de las herramientas con aspecto de zona para soltar */
+  .app-card :global(.tool-app > label.btn--ghost),
+  .app-card :global(.tool-app > .options-row:first-child > label.btn--ghost) {
+    min-height: 132px; flex-direction: column; gap: 8px; font-size: 1.05rem;
+    box-shadow: none; border: 2.5px dashed var(--paper-grid-strong); border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--pen-wash) 45%, transparent); color: var(--pen-deep);
+  }
+  .app-card :global(.tool-app > label.btn--ghost svg),
+  .app-card :global(.tool-app > .options-row:first-child > label.btn--ghost svg) { width: 28px; height: 28px; }
+  .app-card :global(.tool-app > .options-row:first-child) { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 1024px) {
+    .app-card :global(.tool-app > label.btn--ghost:only-child),
+    .app-card :global(.tool-app > label.btn--ghost:first-child:nth-last-child(2)) { min-height: 280px; }
+  }
   .app-card { background: var(--paper); border-radius: var(--r-lg); padding: clamp(16px, 3vw, 28px); box-shadow: var(--shadow-paper); }
   .lp-privacy { display: flex; gap: 8px; align-items: center; font-weight: 650; color: var(--success); font-size: .92rem; margin: 0; }
-  .lp-body { padding: 72px 0 0; display: grid; gap: 40px; }
-  .lp-body .prose p { font-size: 1.1rem; }
-  .lp-related h2 { font-size: 1.3rem; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Bloque inferior: alineado con el contenido del héroe (respeta el margen rojo) */
+  .lp-body { padding: 80px 0 96px; border-top: 1px solid var(--line); }
+  .lp-body-grid { display: grid; gap: 40px 64px; padding-left: clamp(24px, 6vw, 72px); }
+  @media (min-width: 1024px) { .lp-body-grid { grid-template-columns: 1.2fr 0.8fr; align-items: start; } }
+  .lp-body h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+  .lp-body .prose p { font-size: 1.1rem; color: var(--ink-soft); }
+  .lp-related { padding: 24px; border-radius: var(--r-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .lp-related h2 { font-size: 1.15rem; margin-bottom: 12px; }
+  .lp-related ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .lp-related a { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-md); color: var(--ink); text-decoration: none; }
+  .lp-related a:hover { background: var(--pen-wash); }
+  .lp-related strong { display: block; font-weight: 700; }
+  .lp-related small { color: var(--ink-soft); font-size: 0.88rem; }
+  .rel-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--pen-wash); color: var(--pen); }
+  .lp-related :global(.rel-go) { color: var(--ink-soft); }
 </style>

@@ -112,6 +112,12 @@ export default function Editor() {
     takeStashedFile().then((f) => f && load(f));
   }, []);
 
+  // Con documento abierto, el editor usa toda la pantalla y su propia barra de herramientas
+  useEffect(() => {
+    document.body.classList.toggle('has-doc', phase === 'ready');
+    return () => document.body.classList.remove('has-doc');
+  }, [phase]);
+
   // advertir antes de salir con cambios sin descargar
   useEffect(() => {
     const h = (e: BeforeUnloadEvent) => {
