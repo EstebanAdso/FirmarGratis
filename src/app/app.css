@@ -104,8 +104,10 @@
   background-image: radial-gradient(var(--paper-grid) 1px, transparent 1.2px);
   background-size: 24px 24px;
 }
+/* margin-inline:auto centra sin cortar: si la página (con zoom) es más ancha que la pantalla,
+   los márgenes quedan en 0 y se puede desplazar a ambos lados. align-items:center la recortaba a la izquierda. */
 .page {
-  position: relative; flex: none; background: #fff; box-shadow: var(--shadow-paper);
+  position: relative; flex: none; margin-inline: auto; background: #fff; box-shadow: var(--shadow-paper);
   user-select: none; -webkit-user-select: none;
 }
 .page-canvas { width: 100%; height: 100%; }
