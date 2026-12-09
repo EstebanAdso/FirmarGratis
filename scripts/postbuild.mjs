@@ -23,7 +23,7 @@ const files = walk(dist).map((p) => '/' + relative(dist, p).split(sep).join('/')
 const precache = files.filter((f) =>
   (f.endsWith('.html') && !f.endsWith('/404.html')) ||
   f.startsWith('/_astro/') ||
-  f === '/manifest.webmanifest' || f === '/favicon.svg' || f.startsWith('/icons/') ||
+  f === '/manifest.webmanifest' || f === '/favicon.svg' || f === '/favicon.ico' || f.startsWith('/icons/') ||
   f.startsWith('/pdfjs/wasm/'),
 ).map((f) => (f.endsWith('.html') ? (f === '/index.html' ? '/' : f.slice(0, -5)) : f));
 const version = createHash('sha256').update(precache.join('|') + files.filter((f) => f.startsWith('/_astro/')).join('|')).digest('hex').slice(0, 12);

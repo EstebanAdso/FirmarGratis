@@ -1,6 +1,7 @@
-// Genera íconos PNG (PWA) e imagen para redes sociales (og.png) con Chromium.
+// Genera favicons (favicon.ico + PNG), íconos PWA e imagen para redes sociales (og.png) con Chromium.
+// `npm run assets -- --favicons` regenera solo los favicons.
 import { chromium } from '@playwright/test';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const logo = readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8');
@@ -10,13 +11,36 @@ mkdirSync(new URL('../public/icons/', import.meta.url), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-async function shot(html, w, h, out) {
+async function shot(html, w, h, out, transparent = false) {
   await page.setViewportSize({ width: w, height: h });
-  await page.setContent(`<!doctype html><html><head><style>html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden}</style></head><body>${html}</body></html>`);
+  await page.setContent(`<!doctype html><html><head><style>html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:transparent}</style></head><body>${html}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: fileURLToPath(new URL(`../public/${out}`, import.meta.url)), omitBackground: false });
-  console.log('✓', out);
+  const buf = await page.screenshot({ omitBackground: transparent });
+  if (out) { writeFileSync(fileURLToPath(new URL(`../public/${out}`, import.meta.url)), buf); console.log('✓', out); }
+  return buf;
 }
+const sized = (s) => `<div style="width:${s}px;height:${s}px">${logo.replace('<svg', `<svg width="${s}" height="${s}"`)}</div>`;
+
+// favicon.ico multi-tamaño (16/32/48) con PNG embebido, más PNG en múltiplos de 48 (lo que pide Google Search).
+function ico(images) {
+  const head = Buffer.alloc(6 + 16 * images.length);
+  head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(images.length, 4);
+  let offset = head.length;
+  images.forEach(({ size, buf }, i) => {
+    const e = 6 + 16 * i;
+    head.writeUInt8(size >= 256 ? 0 : size, e); head.writeUInt8(size >= 256 ? 0 : size, e + 1);
+    head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6);
+    head.writeUInt32LE(buf.length, e + 8); head.writeUInt32LE(offset, e + 12);
+    offset += buf.length;
+  });
+  return Buffer.concat([head, ...images.map((i) => i.buf)]);
+}
+const icoImages = [];
+for (const s of [16, 32, 48]) icoImages.push({ size: s, buf: await shot(sized(s), s, s, null, true) });
+writeFileSync(fileURLToPath(new URL('../public/favicon.ico', import.meta.url)), ico(icoImages));
+console.log('✓ favicon.ico');
+for (const s of [48, 96, 144]) await shot(sized(s), s, s, `icons/favicon-${s}.png`, true);
+if (process.argv.includes('--favicons')) { await browser.close(); process.exit(0); }
 
 for (const s of [192, 512]) {
   await shot(`<div style="width:${s}px;height:${s}px">${logo.replace('<svg', `<svg width="${s}" height="${s}"`).replace('rx="9"', 'rx="9"')}</div>`, s, s, `icons/icon-${s}.png`);
